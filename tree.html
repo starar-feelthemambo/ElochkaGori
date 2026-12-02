@@ -140,14 +140,10 @@
             filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
         }
 
-        /* Огоньки */
+        /* Огоньки - ИСПРАВЛЕНО: убран hover transform */
         .light-bulb {
             cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .light-bulb:hover {
-            transform: scale(1.1);
+            transition: filter 0.3s ease;
         }
 
         .light-bulb.lit {
@@ -169,8 +165,8 @@
         }
 
         @keyframes starShine {
-            0% { filter: brightness(1) drop-shadow(0 0 10px #FFD700); transform: scale(1); }
-            100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); transform: scale(1.1); }
+            0% { filter: brightness(1) drop-shadow(0 0 10px #FFD700); }
+            100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); }
         }
 
         /* Искра */
@@ -183,17 +179,11 @@
             box-shadow: 0 0 10px #FFD700, 0 0 20px #FFA500;
             opacity: 0;
             z-index: 20;
+            pointer-events: none;
         }
 
         .spark.active {
-            animation: sparkMove 2s ease-in-out forwards;
-        }
-
-        @keyframes sparkMove {
-            0% { opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { opacity: 0; }
+            opacity: 1;
         }
 
         /* Хлопушки */
@@ -376,24 +366,18 @@
     <!-- Ёлочка -->
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
-            <!-- Звезда наверху -->
-            <g class="star-top" id="star-top">
-                <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
-                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
-            </g>
-
-            <!-- Ярусы ёлки -->
-            <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
-            <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
+            <!-- ИСПРАВЛЕНО: Порядок ярусов - нижний первый, верхний последний -->
+            
+            <!-- Нижний ярус -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
+            
+            <!-- Средний ярус -->
+            <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
+            
+            <!-- Верхний ярус -->
+            <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- Снег на ёлке -->
-            <ellipse cx="110" cy="130" rx="20" ry="6" fill="white" opacity="0.8"/>
-            <ellipse cx="210" cy="140" rx="18" ry="5" fill="white" opacity="0.7"/>
-            <ellipse cx="90" cy="200" rx="25" ry="7" fill="white" opacity="0.8"/>
-            <ellipse cx="230" cy="210" rx="22" ry="6" fill="white" opacity="0.7"/>
-            <ellipse cx="70" cy="290" rx="30" ry="8" fill="white" opacity="0.8"/>
-            <ellipse cx="250" cy="300" rx="25" ry="7" fill="white" opacity="0.7"/>
+            <!-- ИСПРАВЛЕНО: Убран снег -->
 
             <!-- Провод (гирлянда) -->
             <path id="wire-path" d="M 160,60 Q 120,100 100,140 Q 140,180 160,220 Q 120,260 100,300" 
@@ -446,6 +430,12 @@
             <path d="M 150 260 Q 160 270 170 260" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
+
+            <!-- ИСПРАВЛЕНО: Звезда в конце - поверх всего -->
+            <g class="star-top" id="star-top">
+                <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
+                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
+            </g>
         </svg>
 
         <!-- Искра -->
@@ -479,9 +469,24 @@
         let litCount = 0;
         const totalLights = 7;
         let isComplete = false;
+        let speechSynthesis = window.speechSynthesis;
+        let voices = [];
 
         // Инициализация
         document.getElementById('total-count').textContent = totalLights;
+
+        // ИСПРАВЛЕНО: Загрузка голосов для озвучки
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            console.log('Голоса загружены:', voices.length);
+        }
+
+        if (speechSynthesis) {
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
 
         // Создание снежинок
         function createSnowflakes() {
@@ -517,19 +522,30 @@
             }
         }
 
-        // Озвучка цвета
+        // ИСПРАВЛЕНО: Озвучка цвета с проверкой голосов
         function speakColor(colorName) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-
-                const utterance = new SpeechSynthesisUtterance(colorName);
-                utterance.lang = 'ru-RU';
-                utterance.rate = 0.9;
-                utterance.pitch = 1.2;
-                utterance.volume = 1;
-
-                window.speechSynthesis.speak(utterance);
+            if (!speechSynthesis) {
+                console.log('Speech Synthesis не поддерживается');
+                return;
             }
+
+            // Отменяем предыдущую речь
+            speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(colorName);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.2;
+            utterance.volume = 1;
+
+            // Ищем русский голос
+            const russianVoice = voices.find(voice => voice.lang.includes('ru'));
+            if (russianVoice) {
+                utterance.voice = russianVoice;
+            }
+
+            speechSynthesis.speak(utterance);
+            console.log('Озвучка:', colorName);
         }
 
         // Зажечь огонёк
@@ -596,6 +612,9 @@
             const spark = document.getElementById('spark');
             const wirePath = document.getElementById('wire-path');
             const pathLength = wirePath.getTotalLength();
+            const container = document.querySelector('.tree-container');
+            const containerRect = container.getBoundingClientRect();
+            const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
 
             spark.classList.add('active');
 
@@ -608,8 +627,17 @@
 
                 if (progress < 1) {
                     const point = wirePath.getPointAtLength(progress * pathLength);
-                    spark.style.left = point.x + 'px';
-                    spark.style.top = point.y + 'px';
+                    
+                    // Масштабируем координаты SVG к экрану
+                    const scaleX = svgRect.width / 320;
+                    const scaleY = svgRect.height / 400;
+                    
+                    const screenX = point.x * scaleX;
+                    const screenY = point.y * scaleY;
+                    
+                    spark.style.left = screenX + 'px';
+                    spark.style.top = screenY + 'px';
+                    
                     requestAnimationFrame(animate);
                 } else {
                     spark.classList.remove('active');
