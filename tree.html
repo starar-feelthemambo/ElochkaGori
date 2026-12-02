@@ -1,288 +1,703 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ёлочка, гори</title>
-<style>
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
-  body{
-    margin:0; min-height:100dvh;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:#fff; user-select:none; touch-action:manipulation; overflow:hidden;
-    background:radial-gradient(circle at 50% 0%, #1b2a4a 0%, #0a0f1a 70%);
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎄 Ёлочка, гори!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
 
-  /* Шапка */
-  .hud{
-    position:fixed; top:0; left:0; right:0; z-index:10;
-    display:flex; justify-content:space-between; align-items:center;
-    padding:14px 16px; gap:10px;
-    background:linear-gradient(to bottom, rgba(10,15,26,.9), rgba(10,15,26,0));
-    pointer-events:none;
-  }
-  .hud .pill{
-    background:rgba(255,255,255,.1);
-    border:1px solid rgba(255,255,255,.14);
-    padding:8px 14px; border-radius:14px;
-    font-size:15px; font-weight:600;
-    backdrop-filter:blur(8px);
-  }
-  .back{
-    position:fixed; top:14px; left:50%; transform:translateX(-50%);
-    z-index:30; font-size:13px; color:#8fa0c0; text-decoration:none;
-    padding:6px 14px; border-radius:12px; background:rgba(255,255,255,.06);
-  }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a1a4e 0%, #2d1b69 50%, #4a2080 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
 
-  /* Игровое поле */
-  #field{
-    position:fixed; inset:0;
-    display:flex; align-items:center; justify-content:center;
-    padding-top:60px;
-  }
+        /* Снежинки */
+        .snowflakes {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
 
-  /* Ёлка */
-  .tree{
-    position:relative;
-    width:min(88vw, 380px);
-    aspect-ratio: 1 / 1.25;
-    transition:filter .4s;
-  }
-  .tree.win{
-    filter:drop-shadow(0 0 40px rgba(255,220,100,.55));
-    animation:pulse 1.4s ease-in-out infinite alternate;
-  }
-  @keyframes pulse{
-    from{filter:drop-shadow(0 0 25px rgba(255,220,100,.4));}
-    to{filter:drop-shadow(0 0 55px rgba(255,220,100,.8));}
-  }
+        .snowflake {
+            position: absolute;
+            color: white;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
 
-  /* SVG ёлки */
-  .tree svg{
-    width:100%; height:100%;
-    display:block;
-  }
+        @keyframes fall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
+        }
 
-  /* Огоньки */
-  .bulb{
-    cursor:pointer;
-    fill:#243b5e;
-    stroke:rgba(255,255,255,.25);
-    stroke-width:1.5;
-    transition:fill .2s ease, filter .2s ease;
-    pointer-events:all;
-  }
-  .bulb:active{transform:scale(.8);}
-  .bulb.lit{
-    filter:drop-shadow(0 0 8px currentColor);
-  }
+        /* Звёзды */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-  /* Звезда */
-  #star{
-    fill:#4a5a78;
-    transition:fill .4s, filter .4s;
-    transform-origin:center;
-  }
-  #star.lit{
-    fill:#ffe27a;
-    filter:drop-shadow(0 0 18px #ffe27a);
-    animation:starPop .5s ease-out;
-  }
-  @keyframes starPop{
-    0%{transform:scale(.5);}
-    70%{transform:scale(1.25);}
-    100%{transform:scale(1);}
-  }
+        .star-bg {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite alternate;
+        }
 
-  /* Оверлей победы */
-  .overlay{
-    position:fixed; inset:0; z-index:20;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; padding:24px; text-align:center;
-    background:rgba(6,10,18,.82); backdrop-filter:blur(6px);
-  }
-  .overlay.hidden{display:none;}
-  .overlay h2{margin:0; font-size:clamp(24px,7vw,34px);}
-  .overlay p{margin:0; color:#a8b6d0; font-size:16px; line-height:1.5;}
-  .btn{
-    margin-top:6px;
-    padding:16px 40px; border-radius:18px; border:none;
-    font-size:18px; font-weight:700; color:#0a0f1a; cursor:pointer;
-    background:linear-gradient(145deg,#ffe27a,#ffb84a);
-    box-shadow:0 8px 24px rgba(255,200,80,.35);
-    transition:transform .1s;
-  }
-  .btn:active{transform:scale(.96);}
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.5); }
+        }
 
-  /* Конфетти */
-  .confetti{
-    position:fixed; top:-20px; width:10px; height:14px;
-    z-index:15; pointer-events:none;
-    animation:fall linear forwards;
-  }
-  @keyframes fall{
-    0%{transform:translateY(0) rotate(0deg); opacity:1;}
-    100%{transform:translateY(110vh) rotate(720deg); opacity:.2;}
-  }
-</style>
+        /* Кнопка "Назад" */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.6);
+            transform: scale(1.05);
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Заголовок */
+        .title {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            margin-bottom: 10px;
+            margin-top: 10px;
+        }
+
+        .title h1 {
+            font-size: 28px;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 200, 50, 0.8);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .title p {
+            font-size: 16px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 5px;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 20px rgba(255, 200, 50, 0.5); }
+            100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5); }
+        }
+
+        /* Контейнер ёлки */
+        .tree-container {
+            position: relative;
+            z-index: 10;
+            width: 320px;
+            height: 400px;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
+        }
+
+        /* Огоньки */
+        .light-bulb {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .light-bulb:hover {
+            transform: scale(1.1);
+        }
+
+        .light-bulb.lit {
+            animation: lightGlow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes lightGlow {
+            0% { filter: brightness(1) drop-shadow(0 0 5px currentColor); }
+            100% { filter: brightness(1.3) drop-shadow(0 0 15px currentColor); }
+        }
+
+        /* Звезда */
+        .star-top {
+            transition: all 0.5s ease;
+        }
+
+        .star-top.lit {
+            animation: starShine 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes starShine {
+            0% { filter: brightness(1) drop-shadow(0 0 10px #FFD700); transform: scale(1); }
+            100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); transform: scale(1.1); }
+        }
+
+        /* Искра */
+        .spark {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #FFD700, 0 0 20px #FFA500;
+            opacity: 0;
+            z-index: 20;
+        }
+
+        .spark.active {
+            animation: sparkMove 2s ease-in-out forwards;
+        }
+
+        @keyframes sparkMove {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Хлопушки */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .confetti.active {
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { 
+                opacity: 1; 
+                transform: translateY(0) rotate(0deg); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(100vh) rotate(720deg); 
+            }
+        }
+
+        /* Счётчик */
+        .counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* Экран победы */
+        .victory-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .victory-screen.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .victory-content {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,240,255,0.95));
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .victory-screen.show .victory-content {
+            transform: scale(1);
+        }
+
+        .victory-content h2 {
+            font-size: 32px;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .victory-content p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .victory-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .victory-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .victory-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .victory-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-menu {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            color: white;
+        }
+
+        /* Адаптивность */
+        @media (max-height: 600px) {
+            .tree-container {
+                width: 280px;
+                height: 350px;
+            }
+            .title h1 {
+                font-size: 24px;
+            }
+            .victory-content {
+                padding: 30px;
+            }
+            .victory-content h2 {
+                font-size: 26px;
+            }
+        }
+
+        @media (min-width: 500px) {
+            .tree-container {
+                width: 380px;
+                height: 480px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-  <a class="back" href="index.html">← Меню</a>
+    <!-- Кнопка "Назад" -->
+    <button class="back-btn" onclick="goToMenu()">
+        <span>←</span>
+        <span>Назад</span>
+    </button>
 
-  <div class="hud">
-    <div class="pill">🎄 Огоньки: <span id="litCount">0</span> / <span id="totalCount">20</span></div>
-  </div>
+    <!-- Снежинки -->
+    <div class="snowflakes" id="snowflakes"></div>
 
-  <div id="field">
-    <div class="tree" id="tree">
-      <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
-        <!-- Ствол -->
-        <rect x="135" y="320" width="30" height="50" rx="4" fill="#5a3a1a"/>
+    <!-- Звёзды -->
+    <div class="stars" id="stars"></div>
 
-        <!-- Ярусы ёлки -->
-        <polygon points="150,10 250,150 50,150"  fill="#1f6b3a"/>
-        <polygon points="150,70 270,220 30,220"  fill="#1b5e33"/>
-        <polygon points="150,130 290,320 10,320" fill="#17552d"/>
-
-        <!-- Снег на ветках -->
-        <polygon points="150,10 250,150 50,150"  fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
-        <polygon points="150,70 270,220 30,220"  fill="none" stroke="rgba(255,255,255,.3)"  stroke-width="2"/>
-        <polygon points="150,130 290,320 10,320" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
-
-        <!-- Звезда -->
-        <polygon id="star" points="150,0 158,22 182,22 163,36 170,58 150,45 130,58 137,36 118,22 142,22"/>
-
-        <!-- Огоньки (позиции задаются из JS) -->
-        <g id="bulbs"></g>
-      </svg>
+    <!-- Счётчик -->
+    <div class="counter">
+        🔥 <span id="lit-count">0</span> / <span id="total-count">7</span>
     </div>
-  </div>
 
-  <div class="overlay hidden" id="winOverlay">
-    <h2>Ёлочка горит! 🎉</h2>
-    <p>Все огоньки зажжены. Счастливого Нового года!</p>
-    <button class="btn" id="restartBtn">Заново</button>
-  </div>
+    <!-- Заголовок -->
+    <div class="title">
+        <h1>🎄 Ёлочка, гори! 🎄</h1>
+        <p>Нажимай на огоньки!</p>
+    </div>
 
-<script>
-(function(){
-  const TOTAL_BULBS = 20;
-  const COLORS = ['#ff4d4d','#ffb84a','#ffe27a','#7dff9b','#4dc9ff','#b07dff','#ff7de0'];
+    <!-- Ёлочка -->
+    <div class="tree-container">
+        <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+            <!-- Звезда наверху -->
+            <g class="star-top" id="star-top">
+                <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
+                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
+            </g>
 
-  const bulbsGroup = document.getElementById('bulbs');
-  const star       = document.getElementById('star');
-  const treeEl     = document.getElementById('tree');
-  const litCountEl = document.getElementById('litCount');
-  const totalEl    = document.getElementById('totalCount');
-  const winOverlay = document.getElementById('winOverlay');
-  const restartBtn = document.getElementById('restartBtn');
+            <!-- Ярусы ёлки -->
+            <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
+            <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
+            <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
 
-  let lit = 0;
+            <!-- Снег на ёлке -->
+            <ellipse cx="110" cy="130" rx="20" ry="6" fill="white" opacity="0.8"/>
+            <ellipse cx="210" cy="140" rx="18" ry="5" fill="white" opacity="0.7"/>
+            <ellipse cx="90" cy="200" rx="25" ry="7" fill="white" opacity="0.8"/>
+            <ellipse cx="230" cy="210" rx="22" ry="6" fill="white" opacity="0.7"/>
+            <ellipse cx="70" cy="290" rx="30" ry="8" fill="white" opacity="0.8"/>
+            <ellipse cx="250" cy="300" rx="25" ry="7" fill="white" opacity="0.7"/>
 
-  totalEl.textContent = TOTAL_BULBS;
+            <!-- Провод (гирлянда) -->
+            <path id="wire-path" d="M 160,60 Q 120,100 100,140 Q 140,180 160,220 Q 120,260 100,300" 
+                  stroke="#8B4513" stroke-width="3" fill="none" opacity="0.6"/>
 
-  /* ---- Создание огоньков ---- */
-  function createBulbs(){
-    bulbsGroup.innerHTML = '';
-    lit = 0;
-    litCountEl.textContent = '0';
-    treeEl.classList.remove('win');
-    star.classList.remove('lit');
+            <!-- Огоньки -->
+            <g class="light-bulb" data-color="red" data-name="Красный" onclick="lightUp(this)">
+                <circle cx="140" cy="90" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="140" cy="90" r="12" fill="#666"/>
+            </g>
 
-    // Распределяем огоньки по треугольнику ёлки
-    const positions = [];
-    let attempts = 0;
-    while (positions.length < TOTAL_BULBS && attempts < 500){
-      attempts++;
-      // Случайная точка внутри треугольной области
-      const y = 30 + Math.random() * 280;      // от 30 до 310
-      const halfWidth = (y / 320) * 280 + 10;  // ширина на высоте y
-      const x = 150 + (Math.random() * 2 - 1) * halfWidth * 0.85;
+            <g class="light-bulb" data-color="orange" data-name="Оранжевый" onclick="lightUp(this)">
+                <circle cx="180" cy="110" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="180" cy="110" r="12" fill="#666"/>
+            </g>
 
-      // Не слишком близко к другим огонькам
-      let ok = true;
-      for (const p of positions){
-        if (Math.hypot(p.x - x, p.y - y) < 26){ ok = false; break; }
-      }
-      if (ok) positions.push({ x, y });
-    }
+            <g class="light-bulb" data-color="yellow" data-name="Жёлтый" onclick="lightUp(this)">
+                <circle cx="120" cy="150" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="120" cy="150" r="12" fill="#666"/>
+            </g>
 
-    positions.forEach((pos, i) => {
-      const color = COLORS[i % COLORS.length];
+            <g class="light-bulb" data-color="green" data-name="Зелёный" onclick="lightUp(this)">
+                <circle cx="200" cy="170" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="200" cy="170" r="12" fill="#666"/>
+            </g>
 
-      // Подложка (свечение)
-      const glow = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      glow.setAttribute('cx', pos.x);
-      glow.setAttribute('cy', pos.y);
-      glow.setAttribute('r', 12);
-      glow.setAttribute('fill', color);
-      glow.setAttribute('opacity', '0');
-      glow.style.transition = 'opacity .35s';
-      glow.style.pointerEvents = 'none';
-      bulbsGroup.appendChild(glow);
+            <g class="light-bulb" data-color="cyan" data-name="Голубой" onclick="lightUp(this)">
+                <circle cx="100" cy="210" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="100" cy="210" r="12" fill="#666"/>
+            </g>
 
-      // Сам огонёк
-      const bulb = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      bulb.setAttribute('cx', pos.x);
-      bulb.setAttribute('cy', pos.y);
-      bulb.setAttribute('r', 7);
-      bulb.setAttribute('class', 'bulb');
-      bulb.dataset.color = color;
-      bulb.style.color = color;
-      bulb.style.transformOrigin = `${pos.x}px ${pos.y}px`;
+            <g class="light-bulb" data-color="blue" data-name="Синий" onclick="lightUp(this)">
+                <circle cx="220" cy="240" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="220" cy="240" r="12" fill="#666"/>
+            </g>
 
-      bulb.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (bulb.classList.contains('lit')) return;
+            <g class="light-bulb" data-color="purple" data-name="Фиолетовый" onclick="lightUp(this)">
+                <circle cx="140" cy="280" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="140" cy="280" r="12" fill="#666"/>
+            </g>
 
-        bulb.classList.add('lit');
-        bulb.style.fill = color;
-        glow.setAttribute('opacity', '0.55');
-        lit++;
-        litCountEl.textContent = lit;
+            <!-- Ствол -->
+            <rect x="135" y="320" width="50" height="50" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
 
-        if (lit === TOTAL_BULBS) win();
-      }, { passive: true });
+            <!-- Лицо ёлочки -->
+            <circle cx="145" cy="240" r="12" fill="#222"/>
+            <circle cx="175" cy="240" r="12" fill="#222"/>
+            <circle cx="142" cy="236" r="4" fill="white"/>
+            <circle cx="172" cy="236" r="4" fill="white"/>
+            <path d="M 150 260 Q 160 270 170 260" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
+            <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
+        </svg>
 
-      bulbsGroup.appendChild(bulb);
-    });
-  }
+        <!-- Искра -->
+        <div class="spark" id="spark"></div>
+    </div>
 
-  /* ---- Победа ---- */
-  function win(){
-    treeEl.classList.add('win');
-    star.classList.add('lit');
-    setTimeout(() => {
-      winOverlay.classList.remove('hidden');
-      spawnConfetti();
-    }, 600);
-  }
+    <!-- Экран победы -->
+    <div class="victory-screen" id="victory-screen">
+        <div class="victory-content">
+            <h2>🎉 Ура! 🎉</h2>
+            <p>Ёлочка зажглась!</p>
+            <div class="victory-buttons">
+                <button class="victory-btn btn-restart" onclick="restartGame()">🔄 Начать заново</button>
+                <button class="victory-btn btn-menu" onclick="goToMenu()">🏠 Выйти в меню</button>
+            </div>
+        </div>
+    </div>
 
-  /* ---- Конфетти ---- */
-  function spawnConfetti(){
-    for (let i = 0; i < 60; i++){
-      const c = document.createElement('div');
-      c.className = 'confetti';
-      c.style.left = Math.random() * 100 + 'vw';
-      c.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
-      c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
-      c.style.animationDelay = (Math.random() * 0.8) + 's';
-      c.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
-      document.body.appendChild(c);
-      setTimeout(() => c.remove(), 4500);
-    }
-  }
+    <script>
+        // Цвета радуги
+        const rainbowColors = {
+            red: '#FF4444',
+            orange: '#FF8C00',
+            yellow: '#FFD700',
+            green: '#44FF44',
+            cyan: '#00BFFF',
+            blue: '#4444FF',
+            purple: '#9B30FF'
+        };
 
-  /* ---- Рестарт ---- */
-  restartBtn.addEventListener('click', () => {
-    winOverlay.classList.add('hidden');
-    createBulbs();
-  });
+        let litCount = 0;
+        const totalLights = 7;
+        let isComplete = false;
 
-  createBulbs();
-})();
-</script>
+        // Инициализация
+        document.getElementById('total-count').textContent = totalLights;
+
+        // Создание снежинок
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const flakes = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 30; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+                flake.style.opacity = Math.random() * 0.6 + 0.2;
+                flake.style.animationDuration = (Math.random() * 5 + 4) + 's';
+                flake.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // Создание звёзд
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 40; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-bg';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = (Math.random() * 3) + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                container.appendChild(star);
+            }
+        }
+
+        // Озвучка цвета
+        function speakColor(colorName) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(colorName);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.2;
+                utterance.volume = 1;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Зажечь огонёк
+        function lightUp(element) {
+            if (element.classList.contains('lit') || isComplete) return;
+
+            const color = element.getAttribute('data-color');
+            const colorName = element.getAttribute('data-name');
+            const rgbColor = rainbowColors[color];
+
+            // Меняем цвет огонька
+            const circles = element.querySelectorAll('circle');
+            circles[0].setAttribute('fill', rgbColor);
+            circles[1].setAttribute('fill', rgbColor);
+            circles[0].style.color = rgbColor;
+
+            // Добавляем класс для анимации
+            element.classList.add('lit');
+
+            // Озвучиваем цвет
+            speakColor(colorName);
+
+            // Вибрация
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+
+            // Обновляем счётчик
+            litCount++;
+            document.getElementById('lit-count').textContent = litCount;
+
+            // Проверяем, все ли огоньки зажжены
+            if (litCount === totalLights) {
+                setTimeout(() => celebrate(), 500);
+            }
+        }
+
+        // Празднование
+        function celebrate() {
+            isComplete = true;
+
+            // Зажигаем звезду
+            const star = document.getElementById('star-top');
+            star.classList.add('lit');
+            star.querySelector('polygon').setAttribute('opacity', '1');
+
+            // Озвучиваем
+            speakColor('Ура! Ёлочка горит!');
+
+            // Запускаем искру по проводу
+            runSpark();
+
+            // Запускаем хлопушки
+            setTimeout(() => launchConfetti(), 1000);
+
+            // Показываем экран победы
+            setTimeout(() => {
+                document.getElementById('victory-screen').classList.add('show');
+            }, 2500);
+        }
+
+        // Искра по проводу
+        function runSpark() {
+            const spark = document.getElementById('spark');
+            const wirePath = document.getElementById('wire-path');
+            const pathLength = wirePath.getTotalLength();
+
+            spark.classList.add('active');
+
+            let startTime = null;
+            const duration = 2000;
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = (timestamp - startTime) / duration;
+
+                if (progress < 1) {
+                    const point = wirePath.getPointAtLength(progress * pathLength);
+                    spark.style.left = point.x + 'px';
+                    spark.style.top = point.y + 'px';
+                    requestAnimationFrame(animate);
+                } else {
+                    spark.classList.remove('active');
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Хлопушки
+        function launchConfetti() {
+            const colors = ['#FF4444', '#FF8C00', '#FFD700', '#44FF44', '#00BFFF', '#4444FF', '#9B30FF'];
+            const container = document.body;
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+
+                container.appendChild(confetti);
+
+                setTimeout(() => confetti.classList.add('active'), 10);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+
+            // Вибрация
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 200]);
+            }
+        }
+
+        // Переход в меню
+        function goToMenu() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+            }
+            window.location.href = 'index.html';
+        }
+
+        // Начать заново
+        function restartGame() {
+            isComplete = false;
+            litCount = 0;
+            document.getElementById('lit-count').textContent = '0';
+            document.getElementById('victory-screen').classList.remove('show');
+
+            // Сбрасываем огоньки
+            const lights = document.querySelectorAll('.light-bulb');
+            lights.forEach(light => {
+                light.classList.remove('lit');
+                const circles = light.querySelectorAll('circle');
+                circles[0].setAttribute('fill', '#333');
+                circles[1].setAttribute('fill', '#666');
+            });
+
+            // Сбрасываем звезду
+            const star = document.getElementById('star-top');
+            star.classList.remove('lit');
+            star.querySelector('polygon').setAttribute('opacity', '0.5');
+
+            // Озвучиваем
+            speakColor('Давай ещё раз!');
+
+            // Вибрация
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // Telegram WebApp
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            tg.setHeaderColor('#1a1a4e');
+            tg.setBackgroundColor('#1a1a4e');
+        }
+
+        // Запуск
+        createSnowflakes();
+        createStars();
+    </script>
 </body>
 </html>
