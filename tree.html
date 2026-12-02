@@ -66,7 +66,6 @@
             100% { opacity: 1; transform: scale(1.5); }
         }
 
-        /* === ВЕРХНЯЯ ПАНЕЛЬ: кнопки в одной линии === */
         .top-bar {
             position: fixed;
             top: 15px;
@@ -100,9 +99,7 @@
             transform: scale(1.05);
         }
 
-        .back-btn:active {
-            transform: scale(0.95);
-        }
+        .back-btn:active { transform: scale(0.95); }
 
         .sound-toggle {
             width: 44px;
@@ -125,9 +122,7 @@
             transform: scale(1.1);
         }
 
-        .sound-toggle.muted {
-            opacity: 0.5;
-        }
+        .sound-toggle.muted { opacity: 0.5; }
 
         .title {
             position: relative;
@@ -155,7 +150,6 @@
             100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5); }
         }
 
-        /* === СЧЁТЧИК под заголовком === */
         .counter {
             position: relative;
             z-index: 10;
@@ -183,12 +177,8 @@
             filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
         }
 
-        /* === ОГОНЬКИ === */
-        .light-bulb {
-            cursor: pointer;
-        }
+        .light-bulb { cursor: pointer; }
 
-        /* Внешнее свечение (появляется при зажигании) */
         .bulb-glow {
             opacity: 0;
             transition: opacity 0.4s ease;
@@ -205,9 +195,7 @@
             100% { opacity: 1; }
         }
 
-        .star-top {
-            transition: all 0.5s ease;
-        }
+        .star-top { transition: all 0.5s ease; }
 
         .star-top.lit {
             animation: starShine 0.5s ease-in-out infinite alternate;
@@ -230,9 +218,7 @@
             pointer-events: none;
         }
 
-        .spark.active {
-            opacity: 1;
-        }
+        .spark.active { opacity: 1; }
 
         .confetti {
             position: fixed;
@@ -251,7 +237,6 @@
             100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
         }
 
-        /* === СУБТИТРЫ СНИЗУ === */
         .subtitle-bar {
             position: fixed;
             bottom: 40px;
@@ -287,13 +272,10 @@
             100% { transform: scale(0.95); opacity: 0; }
         }
 
-        /* Экран победы */
         .victory-screen {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: rgba(0,0,0,0.7);
             backdrop-filter: blur(5px);
             display: flex;
@@ -321,9 +303,7 @@
             transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .victory-screen.show .victory-content {
-            transform: scale(1);
-        }
+        .victory-screen.show .victory-content { transform: scale(1); }
 
         .victory-content h2 {
             font-size: 32px;
@@ -361,13 +341,8 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
-        .btn-restart {
-            background: linear-gradient(135deg, #4CAF50, #45a049);
-        }
-
-        .btn-menu {
-            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
-        }
+        .btn-restart { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .btn-menu { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
 
         @media (max-height: 600px) {
             .tree-container { width: 280px; height: 350px; }
@@ -387,7 +362,6 @@
 </head>
 <body>
 
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ: кнопки в одной линии -->
     <div class="top-bar">
         <button class="back-btn" onclick="goToMenu()">
             <span>←</span>
@@ -404,38 +378,56 @@
         <p>Нажимай на огоньки!</p>
     </div>
 
-    <!-- Счётчик под заголовком -->
     <div class="counter">
         🔥 <span id="lit-count">0</span> / <span id="total-count">7</span>
     </div>
 
-    <!-- СУБТИТРЫ СНИЗУ -->
     <div class="subtitle-bar">
         <div class="subtitle-text" id="subtitle-text"></div>
     </div>
 
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <!-- Фильтр свечения (будет применяться через JS) -->
-            </defs>
             
-            <!-- Ярусы ёлки -->
+            <!-- ИСПРАВЛЕНО: Ствол рисуется ПЕРВЫМ (позади всего) -->
+            <rect x="135" y="310" width="50" height="60" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
+
+            <!-- Ярусы ёлки (поверх ствола) -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- Провод -->
-            <path id="wire-path" d="M 160,60 Q 120,100 100,140 Q 140,180 160,220 Q 120,260 100,300" 
-                  stroke="#8B4513" stroke-width="3" fill="none" opacity="0.6"/>
+            <!-- ИСПРАВЛЕНО: Мишура вместо провода -->
+            <g id="tinsel-group">
+                <!-- Мишура на верхнем ярусе -->
+                <path d="M 90,100 Q 120,90 150,105 Q 180,120 210,100" 
+                      stroke="#FFD700" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 90,100 Q 120,90 150,105 Q 180,120 210,100" 
+                      stroke="#FFF8DC" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
+                
+                <!-- Мишура на среднем ярусе -->
+                <path d="M 70,160 Q 110,145 150,165 Q 190,185 230,160" 
+                      stroke="#C0C0C0" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 70,160 Q 110,145 150,165 Q 190,185 230,160" 
+                      stroke="#FFFFFF" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
+                
+                <!-- Мишура на нижнем ярусе -->
+                <path d="M 50,240 Q 100,220 150,245 Q 200,270 260,240" 
+                      stroke="#FFD700" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 50,240 Q 100,220 150,245 Q 200,270 260,240" 
+                      stroke="#FFF8DC" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
+                
+                <!-- Вертикальная мишура (спираль) -->
+                <path d="M 160,60 Q 130,90 160,120 Q 190,150 160,180 Q 130,210 160,240 Q 190,270 160,300" 
+                      stroke="#FF69B4" stroke-width="3" fill="none" opacity="0.7" stroke-linecap="round"/>
+                <path d="M 160,60 Q 130,90 160,120 Q 190,150 160,180 Q 130,210 160,240 Q 190,270 160,300" 
+                      stroke="#FFB6C1" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+            </g>
 
-            <!-- Огоньки будут добавлены через JS -->
+            <!-- Огоньки (будут добавлены через JS) -->
             <g id="lights-group"></g>
 
-            <!-- Ствол -->
-            <rect x="135" y="320" width="50" height="50" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
-
-            <!-- Лицо -->
+            <!-- Лицо ёлочки (поверх ярусов) -->
             <circle cx="145" cy="240" r="12" fill="#222"/>
             <circle cx="175" cy="240" r="12" fill="#222"/>
             <circle cx="142" cy="236" r="4" fill="white"/>
@@ -444,7 +436,7 @@
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
 
-            <!-- Звезда -->
+            <!-- Звезда (поверх всего) -->
             <g class="star-top" id="star-top">
                 <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
                          fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
@@ -466,7 +458,6 @@
     </div>
 
     <script>
-        // === ДАННЫЕ ===
         const rainbowColors = {
             red: '#FF4444',
             orange: '#FF8C00',
@@ -493,11 +484,10 @@
             green: 349.23, cyan: 392.00, blue: 440.00, purple: 493.88
         };
 
-        // Ярусы ёлки (треугольники)
         const treeLayers = [
-            { points: [{x:160,y:50}, {x:80,y:150}, {x:240,y:150}], count: 2 },   // верхний
-            { points: [{x:160,y:100}, {x:50,y:220}, {x:270,y:220}], count: 2 },  // средний
-            { points: [{x:160,y:160}, {x:20,y:320}, {x:300,y:320}], count: 3 }   // нижний
+            { points: [{x:160,y:50}, {x:80,y:150}, {x:240,y:150}], count: 2 },
+            { points: [{x:160,y:100}, {x:50,y:220}, {x:270,y:220}], count: 2 },
+            { points: [{x:160,y:160}, {x:20,y:320}, {x:300,y:320}], count: 3 }
         ];
 
         let litCount = 0;
@@ -506,11 +496,10 @@
         let soundEnabled = true;
         let audioContext = null;
         let voices = [];
-        let bulbPositions = []; // позиции шаров
+        let bulbPositions = [];
 
         document.getElementById('total-count').textContent = totalLights;
 
-        // === АУДИО ===
         function initAudio() {
             if (!audioContext) {
                 try {
@@ -575,14 +564,13 @@
             }
         }
 
-        // === СУБТИТРЫ ===
         let subtitleTimeout = null;
         function showSubtitle(text, colorHex) {
             const el = document.getElementById('subtitle-text');
             el.textContent = text;
             el.style.color = colorHex;
             el.classList.remove('show');
-            void el.offsetWidth; // форс перерисовки
+            void el.offsetWidth;
             el.classList.add('show');
             
             clearTimeout(subtitleTimeout);
@@ -591,14 +579,11 @@
             }, 1200);
         }
 
-        // === ГЕНЕРАЦИЯ ПОЗИЦИЙ ШАРОВ ===
         function randomPointInTriangle(p1, p2, p3, margin) {
-            // Генерируем точку внутри треугольника с отступом от краёв
             let r1 = Math.random();
             let r2 = Math.random();
             if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
             
-            // Сжимаем к центру для отступа от краёв
             const center = {
                 x: (p1.x + p2.x + p3.x) / 3,
                 y: (p1.y + p2.y + p3.y) / 3
@@ -607,7 +592,6 @@
             let x = p1.x + r1 * (p2.x - p1.x) + r2 * (p3.x - p1.x);
             let y = p1.y + r1 * (p2.y - p1.y) + r2 * (p3.y - p1.y);
             
-            // Сдвигаем к центру на margin процентов
             const t = 1 - margin;
             x = center.x + (x - center.x) * t;
             y = center.y + (y - center.y) * t;
@@ -625,8 +609,8 @@
 
         function generateBulbPositions() {
             const positions = [];
-            const minDist = 55; // минимальное расстояние между шарами
-            const margin = 0.25; // отступ от краёв треугольника (25%)
+            const minDist = 55;
+            const margin = 0.25;
             
             treeLayers.forEach(layer => {
                 let placed = 0;
@@ -646,13 +630,11 @@
             return positions;
         }
 
-        // === РЕНДЕР ШАРОВ ===
         function renderBulbs() {
             const group = document.getElementById('lights-group');
             group.innerHTML = '';
             bulbPositions = generateBulbPositions();
             
-            // Перемешиваем цвета
             const shuffledColors = [...colorNames].sort(() => Math.random() - 0.5);
             
             bulbPositions.forEach((pos, i) => {
@@ -666,7 +648,6 @@
                 g.setAttribute('data-name', colorName);
                 g.setAttribute('onclick', 'lightUp(this)');
                 
-                // Внешнее свечение (большой круг с blur)
                 const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 glow.setAttribute('class', 'bulb-glow');
                 glow.setAttribute('cx', pos.x);
@@ -676,7 +657,6 @@
                 glow.setAttribute('opacity', '0');
                 glow.style.filter = 'blur(8px)';
                 
-                // Основной шар (тёмный)
                 const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 outer.setAttribute('cx', pos.x);
                 outer.setAttribute('cy', pos.y);
@@ -685,7 +665,6 @@
                 outer.setAttribute('stroke', '#222');
                 outer.setAttribute('stroke-width', '2');
                 
-                // Внутренняя часть шара
                 const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 inner.setAttribute('cx', pos.x);
                 inner.setAttribute('cy', pos.y);
@@ -699,7 +678,6 @@
             });
         }
 
-        // === ЗАЖЕЧЬ ОГОНЁК ===
         function lightUp(element) {
             if (isComplete) return;
 
@@ -711,22 +689,16 @@
             const frequency = colorFrequencies[color];
             const isAlreadyLit = element.classList.contains('lit');
 
-            // Звук всегда (даже при повторном нажатии)
             playTone(frequency, 0.4);
-
-            // Озвучка и субтитры всегда
             speakColor(colorName);
             showSubtitle(colorName, rgbColor);
 
-            // Если уже горит — только звук и субтитры, не перекрашиваем
             if (isAlreadyLit) {
                 if (navigator.vibrate) navigator.vibrate(20);
                 return;
             }
 
-            // Зажигаем
             const circles = element.querySelectorAll('circle');
-            // circles[0] = glow, circles[1] = outer, circles[2] = inner
             circles[1].setAttribute('fill', rgbColor);
             circles[2].setAttribute('fill', rgbColor);
             circles[1].style.filter = `drop-shadow(0 0 8px ${rgbColor})`;
@@ -743,7 +715,6 @@
             }
         }
 
-        // === ПРАЗДНОВАНИЕ ===
         function celebrate() {
             isComplete = true;
 
@@ -763,11 +734,11 @@
             }, 2500);
         }
 
-        // === ИСКРА ===
+        // Искра теперь бежит по мишуре (первая горизонтальная линия)
         function runSpark() {
             const spark = document.getElementById('spark');
-            const wirePath = document.getElementById('wire-path');
-            const pathLength = wirePath.getTotalLength();
+            const tinselPath = document.querySelector('#tinsel-group path'); // Первая линия мишуры
+            const pathLength = tinselPath.getTotalLength();
             const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
 
             spark.classList.add('active');
@@ -779,7 +750,7 @@
                 const progress = (timestamp - startTime) / duration;
 
                 if (progress < 1) {
-                    const point = wirePath.getPointAtLength(progress * pathLength);
+                    const point = tinselPath.getPointAtLength(progress * pathLength);
                     const scaleX = svgRect.width / 320;
                     const scaleY = svgRect.height / 400;
                     spark.style.left = (point.x * scaleX) + 'px';
@@ -793,7 +764,6 @@
             requestAnimationFrame(animate);
         }
 
-        // === ХЛОПУШКИ ===
         function launchConfetti() {
             const colors = ['#FF4444', '#FF8C00', '#FFD700', '#44FF44', '#00BFFF', '#4444FF', '#9B30FF'];
             for (let i = 0; i < 60; i++) {
@@ -814,7 +784,6 @@
             if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
         }
 
-        // === УПРАВЛЕНИЕ ===
         function toggleSound() {
             soundEnabled = !soundEnabled;
             const btn = document.getElementById('sound-toggle');
@@ -843,7 +812,6 @@
             star.classList.remove('lit');
             star.querySelector('polygon').setAttribute('opacity', '0.5');
 
-            // Перегенерируем шары на новых позициях!
             renderBulbs();
 
             initAudio();
@@ -855,7 +823,6 @@
             if (navigator.vibrate) navigator.vibrate(50);
         }
 
-        // === TELEGRAM ===
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
             tg.ready();
@@ -864,7 +831,6 @@
             tg.setBackgroundColor('#1a1a4e');
         }
 
-        // === ФОН ===
         function createSnowflakes() {
             const container = document.getElementById('snowflakes');
             const flakes = ['❄', '❅', '❆', '•'];
@@ -897,8 +863,7 @@
             }
         }
 
-        // === ЗАПУСК ===
-        renderBulbs(); // Генерируем шары на рандомных позициях
+        renderBulbs();
         createSnowflakes();
         createStars();
     </script>
