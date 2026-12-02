@@ -47,7 +47,7 @@
             100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
         }
 
-        /* === ЗВЁЗДЫ === */
+        /* === ЗВЁЗДЫ НА ФОНЕ === */
         .stars {
             position: fixed;
             top: 0; left: 0;
@@ -95,7 +95,7 @@
             100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5), 0 2px 4px rgba(0,0,0,0.3); }
         }
 
-        /* === ГЛАВНЫЙ LAYOUT: 3 колонки === */
+        /* === ГЛАВНЫЙ LAYOUT === */
         .main-layout {
             display: flex;
             align-items: center;
@@ -107,7 +107,6 @@
             padding: 0 8px;
         }
 
-        /* Колонки с кнопками */
         .side-column {
             display: flex;
             flex-direction: column;
@@ -115,7 +114,6 @@
             align-items: center;
         }
 
-        /* Центральная колонка — ёлка */
         .center-column {
             display: flex;
             flex-direction: column;
@@ -183,7 +181,6 @@
             padding: 0 2px;
         }
 
-        /* Пульсация */
         .game-btn::before {
             content: '';
             position: absolute;
@@ -199,7 +196,7 @@
             100% { transform: scale(1.5); opacity: 0; }
         }
 
-        /* === ЦВЕТА КНОПОК === */
+        /* Цвета кнопок */
         .btn-rabbit {
             background: linear-gradient(135deg, rgba(255, 150, 150, 0.35), rgba(255, 100, 100, 0.2));
             border-color: rgba(255, 150, 150, 0.5);
@@ -236,10 +233,10 @@
         }
         .btn-candy:hover { background: linear-gradient(135deg, rgba(255, 150, 200, 0.55), rgba(255, 100, 180, 0.4)); }
 
-        /* === АНИМАЦИЯ ПОЯВЛЕНИЯ КНОПОК === */
-        .side-column .game-btn:nth-child(1) { animation: slideInLeft 0.5s ease-out 0.1s both; }
-        .side-column .game-btn:nth-child(2) { animation: slideInLeft 0.5s ease-out 0.25s both; }
-        .side-column .game-btn:nth-child(3) { animation: slideInLeft 0.5s ease-out 0.4s both; }
+        /* Анимация появления */
+        .left-column .game-btn:nth-child(1) { animation: slideInLeft 0.5s ease-out 0.1s both; }
+        .left-column .game-btn:nth-child(2) { animation: slideInLeft 0.5s ease-out 0.25s both; }
+        .left-column .game-btn:nth-child(3) { animation: slideInLeft 0.5s ease-out 0.4s both; }
 
         .right-column .game-btn:nth-child(1) { animation: slideInRight 0.5s ease-out 0.1s both; }
         .right-column .game-btn:nth-child(2) { animation: slideInRight 0.5s ease-out 0.25s both; }
@@ -337,10 +334,10 @@
         <p>Выбери игру и играй!</p>
     </div>
 
-    <!-- Главный layout: 3 колонки -->
+    <!-- Главный layout -->
     <div class="main-layout">
 
-        <!-- ЛЕВАЯ колонка: 3 кнопки -->
+        <!-- ЛЕВАЯ колонка -->
         <div class="side-column left-column">
             <a href="rabbit.html" class="game-btn btn-rabbit" onclick="navigateTo('rabbit.html')">
                 <span class="icon">🐰</span>
@@ -360,34 +357,55 @@
         <div class="center-column">
             <div class="tree-wrapper">
                 <svg class="tree-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Звезда -->
-                    <polygon points="100,5 108,25 130,25 112,38 118,58 100,46 82,58 88,38 70,25 92,25" fill="#FFD700" stroke="#FFA500" stroke-width="1.5">
-                        <animate attributeName="opacity" values="0.8;1;0.8" dur="1.5s" repeatCount="indefinite"/>
-                    </polygon>
-                    <!-- Ярусы -->
-                    <polygon points="100,30 40,110 160,110" fill="#2d8a4e" stroke="#1a6b35" stroke-width="2"/>
-                    <polygon points="100,70 25,160 175,160" fill="#258045" stroke="#1a6b35" stroke-width="2"/>
+                    
+                    <!-- ИСПРАВЛЕНО: Порядок ярусов - нижний первый, верхний последний -->
+                    
+                    <!-- Нижний ярус -->
                     <polygon points="100,110 10,210 190,210" fill="#1e7040" stroke="#1a6b35" stroke-width="2"/>
-                    <!-- Снег -->
-                    <ellipse cx="70" cy="95" rx="15" ry="5" fill="white" opacity="0.8"/>
-                    <ellipse cx="130" cy="100" rx="12" ry="4" fill="white" opacity="0.7"/>
-                    <ellipse cx="55" cy="145" rx="18" ry="5" fill="white" opacity="0.8"/>
-                    <ellipse cx="145" cy="150" rx="14" ry="4" fill="white" opacity="0.7"/>
-                    <ellipse cx="40" cy="195" rx="20" ry="6" fill="white" opacity="0.8"/>
-                    <ellipse cx="160" cy="200" rx="16" ry="5" fill="white" opacity="0.7"/>
+                    
+                    <!-- Средний ярус -->
+                    <polygon points="100,70 25,160 175,160" fill="#258045" stroke="#1a6b35" stroke-width="2"/>
+                    
+                    <!-- Верхний ярус -->
+                    <polygon points="100,30 40,110 160,110" fill="#2d8a4e" stroke="#1a6b35" stroke-width="2"/>
+
+                    <!-- ИСПРАВЛЕНО: Убран снег -->
+
                     <!-- Огоньки -->
-                    <circle cx="80" cy="80" r="5" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/></circle>
-                    <circle cx="120" cy="90" r="5" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.3s" repeatCount="indefinite"/></circle>
-                    <circle cx="60" cy="130" r="6" fill="#ffdd44"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.8s" repeatCount="indefinite"/></circle>
-                    <circle cx="140" cy="135" r="6" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.1s" repeatCount="indefinite"/></circle>
-                    <circle cx="100" cy="120" r="5" fill="#44ff44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/></circle>
-                    <circle cx="45" cy="180" r="6" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.9s" repeatCount="indefinite"/></circle>
-                    <circle cx="155" cy="185" r="6" fill="#ffdd44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/></circle>
-                    <circle cx="100" cy="170" r="6" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/></circle>
-                    <circle cx="70" cy="200" r="5" fill="#44ff44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/></circle>
-                    <circle cx="130" cy="200" r="5" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.7s" repeatCount="indefinite"/></circle>
+                    <circle cx="80" cy="80" r="5" fill="#ff4444">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="120" cy="90" r="5" fill="#44aaff">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="60" cy="130" r="6" fill="#ffdd44">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="0.8s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="140" cy="135" r="6" fill="#ff4444">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.1s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="100" cy="120" r="5" fill="#44ff44">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="45" cy="180" r="6" fill="#44aaff">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="0.9s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="155" cy="185" r="6" fill="#ffdd44">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="100" cy="170" r="6" fill="#ff4444">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="70" cy="200" r="5" fill="#44ff44">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="130" cy="200" r="5" fill="#44aaff">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="0.7s" repeatCount="indefinite"/>
+                    </circle>
+
                     <!-- Ствол -->
                     <rect x="85" y="210" width="30" height="30" rx="3" fill="#8B4513"/>
+
                     <!-- Лицо -->
                     <circle cx="85" cy="155" r="8" fill="#222"/>
                     <circle cx="115" cy="155" r="8" fill="#222"/>
@@ -396,11 +414,17 @@
                     <path d="M 90 170 Q 100 180 110 170" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
                     <ellipse cx="75" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
                     <ellipse cx="125" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
+
+                    <!-- ИСПРАВЛЕНО: Звезда в самом конце - поверх всего -->
+                    <polygon points="100,5 108,25 130,25 112,38 118,58 100,46 82,58 88,38 70,25 92,25" 
+                             fill="#FFD700" stroke="#FFA500" stroke-width="1.5">
+                        <animate attributeName="opacity" values="0.8;1;0.8" dur="1.5s" repeatCount="indefinite"/>
+                    </polygon>
                 </svg>
             </div>
         </div>
 
-        <!-- ПРАВАЯ колонка: 3 кнопки -->
+        <!-- ПРАВАЯ колонка -->
         <div class="side-column right-column">
             <a href="tree.html" class="game-btn btn-tree" onclick="navigateTo('tree.html')">
                 <span class="icon">🎄</span>
