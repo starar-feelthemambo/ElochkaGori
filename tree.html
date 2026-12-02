@@ -26,7 +26,6 @@
             position: relative;
         }
 
-        /* Снежинки */
         .snowflakes {
             position: fixed;
             top: 0; left: 0;
@@ -47,7 +46,6 @@
             100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
         }
 
-        /* Звёзды */
         .stars {
             position: fixed;
             top: 0; left: 0;
@@ -68,7 +66,6 @@
             100% { opacity: 1; transform: scale(1.5); }
         }
 
-        /* Кнопка "Назад" */
         .back-btn {
             position: fixed;
             top: 20px;
@@ -91,7 +88,6 @@
 
         .back-btn:hover {
             background: rgba(255,255,255,0.3);
-            border-color: rgba(255,255,255,0.6);
             transform: scale(1.05);
         }
 
@@ -99,7 +95,6 @@
             transform: scale(0.95);
         }
 
-        /* Заголовок */
         .title {
             position: relative;
             z-index: 10;
@@ -126,7 +121,6 @@
             100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5); }
         }
 
-        /* Контейнер ёлки */
         .tree-container {
             position: relative;
             z-index: 10;
@@ -140,7 +134,6 @@
             filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
         }
 
-        /* Огоньки - ИСПРАВЛЕНО: убран hover transform */
         .light-bulb {
             cursor: pointer;
             transition: filter 0.3s ease;
@@ -155,7 +148,6 @@
             100% { filter: brightness(1.3) drop-shadow(0 0 15px currentColor); }
         }
 
-        /* Звезда */
         .star-top {
             transition: all 0.5s ease;
         }
@@ -169,14 +161,13 @@
             100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); }
         }
 
-        /* Искра */
         .spark {
             position: absolute;
-            width: 8px;
-            height: 8px;
+            width: 12px;
+            height: 12px;
             background: #FFD700;
             border-radius: 50%;
-            box-shadow: 0 0 10px #FFD700, 0 0 20px #FFA500;
+            box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500;
             opacity: 0;
             z-index: 20;
             pointer-events: none;
@@ -186,7 +177,6 @@
             opacity: 1;
         }
 
-        /* Хлопушки */
         .confetti {
             position: fixed;
             width: 10px;
@@ -200,17 +190,10 @@
         }
 
         @keyframes confettiFall {
-            0% { 
-                opacity: 1; 
-                transform: translateY(0) rotate(0deg); 
-            }
-            100% { 
-                opacity: 0; 
-                transform: translateY(100vh) rotate(720deg); 
-            }
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
         }
 
-        /* Счётчик */
         .counter {
             position: fixed;
             top: 20px;
@@ -225,7 +208,80 @@
             z-index: 10;
         }
 
-        /* Экран победы */
+        /* === НОВОЕ: Всплывающее название цвета === */
+        .color-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 64px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px currentColor, 0 0 40px currentColor, 0 4px 8px rgba(0,0,0,0.5);
+            z-index: 150;
+            pointer-events: none;
+            opacity: 0;
+            letter-spacing: 4px;
+            text-align: center;
+            transition: none;
+        }
+
+        .color-popup.show {
+            animation: colorPopupAnim 1.5s ease-out forwards;
+        }
+
+        @keyframes colorPopupAnim {
+            0% { 
+                opacity: 0; 
+                transform: translate(-50%, -50%) scale(0.3); 
+            }
+            20% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1.2); 
+            }
+            40% { 
+                transform: translate(-50%, -50%) scale(1); 
+            }
+            80% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-50%, -70%) scale(0.8); 
+            }
+        }
+
+        /* === НОВОЕ: Индикатор звука === */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 120px;
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+
         .victory-screen {
             position: fixed;
             top: 0;
@@ -267,7 +323,6 @@
             font-size: 32px;
             color: #FF6B6B;
             margin-bottom: 10px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         .victory-content p {
@@ -292,6 +347,7 @@
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            color: white;
         }
 
         .victory-btn:hover {
@@ -299,130 +355,100 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
-        .victory-btn:active {
-            transform: translateY(-1px);
-        }
-
         .btn-restart {
             background: linear-gradient(135deg, #4CAF50, #45a049);
-            color: white;
         }
 
         .btn-menu {
             background: linear-gradient(135deg, #FF6B6B, #FF8E53);
-            color: white;
         }
 
-        /* Адаптивность */
         @media (max-height: 600px) {
-            .tree-container {
-                width: 280px;
-                height: 350px;
-            }
-            .title h1 {
-                font-size: 24px;
-            }
-            .victory-content {
-                padding: 30px;
-            }
-            .victory-content h2 {
-                font-size: 26px;
-            }
+            .tree-container { width: 280px; height: 350px; }
+            .title h1 { font-size: 24px; }
+            .victory-content { padding: 30px; }
+            .victory-content h2 { font-size: 26px; }
+            .color-popup { font-size: 48px; }
         }
 
         @media (min-width: 500px) {
-            .tree-container {
-                width: 380px;
-                height: 480px;
-            }
+            .tree-container { width: 380px; height: 480px; }
+            .color-popup { font-size: 80px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Кнопка "Назад" -->
     <button class="back-btn" onclick="goToMenu()">
         <span>←</span>
         <span>Назад</span>
     </button>
 
-    <!-- Снежинки -->
-    <div class="snowflakes" id="snowflakes"></div>
+    <!-- Кнопка звука -->
+    <button class="sound-toggle" id="sound-toggle" onclick="toggleSound()">🔊</button>
 
-    <!-- Звёзды -->
+    <div class="snowflakes" id="snowflakes"></div>
     <div class="stars" id="stars"></div>
 
-    <!-- Счётчик -->
     <div class="counter">
         🔥 <span id="lit-count">0</span> / <span id="total-count">7</span>
     </div>
 
-    <!-- Заголовок -->
+    <!-- Всплывающее название цвета -->
+    <div class="color-popup" id="color-popup"></div>
+
     <div class="title">
         <h1>🎄 Ёлочка, гори! 🎄</h1>
         <p>Нажимай на огоньки!</p>
     </div>
 
-    <!-- Ёлочка -->
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
-            <!-- ИСПРАВЛЕНО: Порядок ярусов - нижний первый, верхний последний -->
             
-            <!-- Нижний ярус -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
-            
-            <!-- Средний ярус -->
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
-            
-            <!-- Верхний ярус -->
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- ИСПРАВЛЕНО: Убран снег -->
-
-            <!-- Провод (гирлянда) -->
             <path id="wire-path" d="M 160,60 Q 120,100 100,140 Q 140,180 160,220 Q 120,260 100,300" 
                   stroke="#8B4513" stroke-width="3" fill="none" opacity="0.6"/>
 
-            <!-- Огоньки -->
             <g class="light-bulb" data-color="red" data-name="Красный" onclick="lightUp(this)">
-                <circle cx="140" cy="90" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="140" cy="90" r="12" fill="#666"/>
+                <circle cx="140" cy="90" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="140" cy="90" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="orange" data-name="Оранжевый" onclick="lightUp(this)">
-                <circle cx="180" cy="110" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="180" cy="110" r="12" fill="#666"/>
+                <circle cx="180" cy="110" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="180" cy="110" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="yellow" data-name="Жёлтый" onclick="lightUp(this)">
-                <circle cx="120" cy="150" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="120" cy="150" r="12" fill="#666"/>
+                <circle cx="120" cy="150" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="120" cy="150" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="green" data-name="Зелёный" onclick="lightUp(this)">
-                <circle cx="200" cy="170" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="200" cy="170" r="12" fill="#666"/>
+                <circle cx="200" cy="170" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="200" cy="170" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="cyan" data-name="Голубой" onclick="lightUp(this)">
-                <circle cx="100" cy="210" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="100" cy="210" r="12" fill="#666"/>
+                <circle cx="100" cy="210" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="100" cy="210" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="blue" data-name="Синий" onclick="lightUp(this)">
-                <circle cx="220" cy="240" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="220" cy="240" r="12" fill="#666"/>
+                <circle cx="220" cy="240" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="220" cy="240" r="13" fill="#666"/>
             </g>
 
             <g class="light-bulb" data-color="purple" data-name="Фиолетовый" onclick="lightUp(this)">
-                <circle cx="140" cy="280" r="18" fill="#333" stroke="#222" stroke-width="2"/>
-                <circle cx="140" cy="280" r="12" fill="#666"/>
+                <circle cx="140" cy="280" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+                <circle cx="140" cy="280" r="13" fill="#666"/>
             </g>
 
-            <!-- Ствол -->
             <rect x="135" y="320" width="50" height="50" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
 
-            <!-- Лицо ёлочки -->
             <circle cx="145" cy="240" r="12" fill="#222"/>
             <circle cx="175" cy="240" r="12" fill="#222"/>
             <circle cx="142" cy="236" r="4" fill="white"/>
@@ -431,18 +457,15 @@
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
 
-            <!-- ИСПРАВЛЕНО: Звезда в конце - поверх всего -->
             <g class="star-top" id="star-top">
                 <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
                          fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
             </g>
         </svg>
 
-        <!-- Искра -->
         <div class="spark" id="spark"></div>
     </div>
 
-    <!-- Экран победы -->
     <div class="victory-screen" id="victory-screen">
         <div class="victory-content">
             <h2>🎉 Ура! 🎉</h2>
@@ -455,7 +478,7 @@
     </div>
 
     <script>
-        // Цвета радуги
+        // === ЦВЕТА ===
         const rainbowColors = {
             red: '#FF4444',
             orange: '#FF8C00',
@@ -466,33 +489,329 @@
             purple: '#9B30FF'
         };
 
+        // === ЗВУКОВЫЕ ЧАСТОТЫ ДЛЯ КАЖДОГО ЦВЕТА (приятные ноты) ===
+        const colorFrequencies = {
+            red: 261.63,      // До (C4)
+            orange: 293.66,   // Ре (D4)
+            yellow: 329.63,   // Ми (E4)
+            green: 349.23,    // Фа (F4)
+            cyan: 392.00,     // Соль (G4)
+            blue: 440.00,     // Ля (A4)
+            purple: 493.88    // Си (B4)
+        };
+
         let litCount = 0;
         const totalLights = 7;
         let isComplete = false;
-        let speechSynthesis = window.speechSynthesis;
+        let soundEnabled = true;
+        let audioContext = null;
         let voices = [];
 
-        // Инициализация
         document.getElementById('total-count').textContent = totalLights;
 
-        // ИСПРАВЛЕНО: Загрузка голосов для озвучки
-        function loadVoices() {
-            voices = speechSynthesis.getVoices();
-            console.log('Голоса загружены:', voices.length);
-        }
-
-        if (speechSynthesis) {
-            loadVoices();
-            if (speechSynthesis.onvoiceschanged !== undefined) {
-                speechSynthesis.onvoiceschanged = loadVoices;
+        // === ИНИЦИАЛИЗАЦИЯ АУДИО (разблокировка при первом клике) ===
+        function initAudio() {
+            if (!audioContext) {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    console.log('AudioContext создан');
+                } catch (e) {
+                    console.log('AudioContext не поддерживается:', e);
+                }
+            }
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
             }
         }
 
-        // Создание снежинок
+        // === ЗАГРУЗКА ГОЛОСОВ ===
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                voices = window.speechSynthesis.getVoices();
+                console.log('Голоса:', voices.length, voices.map(v => v.lang));
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            // Повторная попытка через секунду
+            setTimeout(loadVoices, 1000);
+            setTimeout(loadVoices, 3000);
+        }
+
+        // === ЗВУКОВОЙ СИГНАЛ (Web Audio API) ===
+        function playTone(frequency, duration = 0.3) {
+            if (!soundEnabled || !audioContext) return;
+            
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = frequency;
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (e) {
+                console.log('Ошибка звука:', e);
+            }
+        }
+
+        // === МЕЛОДИЯ ПОБЕДЫ ===
+        function playVictoryMelody() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // До, Ми, Соль, До (октава выше)
+            notes.forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 0.4), i * 200);
+            });
+        }
+
+        // === ОЗВУЧКА ЧЕРЕЗ SPEECH SYNTHESIS ===
+        function speakColor(colorName) {
+            if (!soundEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                // Отменяем предыдущую речь
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(colorName);
+                utterance.lang = 'ru-RU';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.3;
+                utterance.volume = 1;
+                
+                // Ищем русский голос
+                const russianVoice = voices.find(v => 
+                    v.lang.startsWith('ru') || v.lang.includes('RU')
+                );
+                if (russianVoice) {
+                    utterance.voice = russianVoice;
+                }
+                
+                // Важный хак для iOS: небольшой таймаут
+                setTimeout(() => {
+                    try {
+                        window.speechSynthesis.speak(utterance);
+                        console.log('Говорим:', colorName);
+                    } catch (e) {
+                        console.log('Speech ошибка:', e);
+                    }
+                }, 50);
+            }
+        }
+
+        // === ВИЗУАЛЬНОЕ ОТОБРАЖЕНИЕ ЦВЕТА ===
+        function showColorPopup(colorName, colorHex) {
+            const popup = document.getElementById('color-popup');
+            popup.textContent = colorName;
+            popup.style.color = colorHex;
+            popup.classList.remove('show');
+            
+            // Форсируем перерисовку
+            void popup.offsetWidth;
+            
+            popup.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 1500);
+        }
+
+        // === ПЕРЕКЛЮЧЕНИЕ ЗВУКА ===
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+            
+            if (soundEnabled) {
+                initAudio();
+                speakColor('Звук включён');
+            }
+        }
+
+        // === ЗАЖЕЧЬ ОГОНЁК ===
+        function lightUp(element) {
+            if (element.classList.contains('lit') || isComplete) return;
+
+            // Разблокируем аудио при первом клике
+            initAudio();
+
+            const color = element.getAttribute('data-color');
+            const colorName = element.getAttribute('data-name');
+            const rgbColor = rainbowColors[color];
+            const frequency = colorFrequencies[color];
+
+            // Меняем цвет
+            const circles = element.querySelectorAll('circle');
+            circles[0].setAttribute('fill', rgbColor);
+            circles[1].setAttribute('fill', rgbColor);
+
+            element.classList.add('lit');
+
+            // Звуковой сигнал (нота)
+            playTone(frequency, 0.4);
+
+            // Озвучка названия цвета
+            speakColor(colorName);
+
+            // Визуальное отображение названия
+            showColorPopup(colorName, rgbColor);
+
+            // Вибрация
+            if (navigator.vibrate) {
+                navigator.vibrate(30);
+            }
+
+            // Счётчик
+            litCount++;
+            document.getElementById('lit-count').textContent = litCount;
+
+            if (litCount === totalLights) {
+                setTimeout(() => celebrate(), 600);
+            }
+        }
+
+        // === ПРАЗДНОВАНИЕ ===
+        function celebrate() {
+            isComplete = true;
+
+            const star = document.getElementById('star-top');
+            star.classList.add('lit');
+            star.querySelector('polygon').setAttribute('opacity', '1');
+
+            // Мелодия победы
+            playVictoryMelody();
+
+            // Озвучка
+            setTimeout(() => speakColor('Ура! Ёлочка горит!'), 500);
+
+            // Искра
+            runSpark();
+
+            // Хлопушки
+            setTimeout(() => launchConfetti(), 800);
+
+            // Экран победы
+            setTimeout(() => {
+                document.getElementById('victory-screen').classList.add('show');
+            }, 2500);
+        }
+
+        // === ИСКРА ===
+        function runSpark() {
+            const spark = document.getElementById('spark');
+            const wirePath = document.getElementById('wire-path');
+            const pathLength = wirePath.getTotalLength();
+            const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
+
+            spark.classList.add('active');
+
+            let startTime = null;
+            const duration = 2000;
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = (timestamp - startTime) / duration;
+
+                if (progress < 1) {
+                    const point = wirePath.getPointAtLength(progress * pathLength);
+                    const scaleX = svgRect.width / 320;
+                    const scaleY = svgRect.height / 400;
+                    
+                    spark.style.left = (point.x * scaleX) + 'px';
+                    spark.style.top = (point.y * scaleY) + 'px';
+                    
+                    requestAnimationFrame(animate);
+                } else {
+                    spark.classList.remove('active');
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // === ХЛОПУШКИ ===
+        function launchConfetti() {
+            const colors = ['#FF4444', '#FF8C00', '#FFD700', '#44FF44', '#00BFFF', '#4444FF', '#9B30FF'];
+            
+            for (let i = 0; i < 60; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = (Math.random() * 12 + 6) + 'px';
+                confetti.style.height = (Math.random() * 12 + 6) + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.classList.add('active'), 10);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 200]);
+            }
+        }
+
+        // === НАВИГАЦИЯ ===
+        function goToMenu() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+            }
+            window.location.href = 'index.html';
+        }
+
+        function restartGame() {
+            isComplete = false;
+            litCount = 0;
+            document.getElementById('lit-count').textContent = '0';
+            document.getElementById('victory-screen').classList.remove('show');
+
+            const lights = document.querySelectorAll('.light-bulb');
+            lights.forEach(light => {
+                light.classList.remove('lit');
+                const circles = light.querySelectorAll('circle');
+                circles[0].setAttribute('fill', '#333');
+                circles[1].setAttribute('fill', '#666');
+            });
+
+            const star = document.getElementById('star-top');
+            star.classList.remove('lit');
+            star.querySelector('polygon').setAttribute('opacity', '0.5');
+
+            initAudio();
+            setTimeout(() => speakColor('Давай ещё раз!'), 300);
+            showColorPopup('Давай ещё раз!', '#FFD700');
+
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+
+        // === TELEGRAM ===
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            tg.setHeaderColor('#1a1a4e');
+            tg.setBackgroundColor('#1a1a4e');
+        }
+
+        // === СНЕЖИНКИ И ЗВЁЗДЫ ===
         function createSnowflakes() {
             const container = document.getElementById('snowflakes');
             const flakes = ['❄', '❅', '❆', '•'];
-            for (let i = 0; i < 30; i++) {
+            for (let i = 0; i < 25; i++) {
                 const flake = document.createElement('div');
                 flake.className = 'snowflake';
                 flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
@@ -505,7 +824,6 @@
             }
         }
 
-        // Создание звёзд
         function createStars() {
             const container = document.getElementById('stars');
             for (let i = 0; i < 40; i++) {
@@ -522,208 +840,6 @@
             }
         }
 
-        // ИСПРАВЛЕНО: Озвучка цвета с проверкой голосов
-        function speakColor(colorName) {
-            if (!speechSynthesis) {
-                console.log('Speech Synthesis не поддерживается');
-                return;
-            }
-
-            // Отменяем предыдущую речь
-            speechSynthesis.cancel();
-
-            const utterance = new SpeechSynthesisUtterance(colorName);
-            utterance.lang = 'ru-RU';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.2;
-            utterance.volume = 1;
-
-            // Ищем русский голос
-            const russianVoice = voices.find(voice => voice.lang.includes('ru'));
-            if (russianVoice) {
-                utterance.voice = russianVoice;
-            }
-
-            speechSynthesis.speak(utterance);
-            console.log('Озвучка:', colorName);
-        }
-
-        // Зажечь огонёк
-        function lightUp(element) {
-            if (element.classList.contains('lit') || isComplete) return;
-
-            const color = element.getAttribute('data-color');
-            const colorName = element.getAttribute('data-name');
-            const rgbColor = rainbowColors[color];
-
-            // Меняем цвет огонька
-            const circles = element.querySelectorAll('circle');
-            circles[0].setAttribute('fill', rgbColor);
-            circles[1].setAttribute('fill', rgbColor);
-            circles[0].style.color = rgbColor;
-
-            // Добавляем класс для анимации
-            element.classList.add('lit');
-
-            // Озвучиваем цвет
-            speakColor(colorName);
-
-            // Вибрация
-            if (navigator.vibrate) {
-                navigator.vibrate(50);
-            }
-
-            // Обновляем счётчик
-            litCount++;
-            document.getElementById('lit-count').textContent = litCount;
-
-            // Проверяем, все ли огоньки зажжены
-            if (litCount === totalLights) {
-                setTimeout(() => celebrate(), 500);
-            }
-        }
-
-        // Празднование
-        function celebrate() {
-            isComplete = true;
-
-            // Зажигаем звезду
-            const star = document.getElementById('star-top');
-            star.classList.add('lit');
-            star.querySelector('polygon').setAttribute('opacity', '1');
-
-            // Озвучиваем
-            speakColor('Ура! Ёлочка горит!');
-
-            // Запускаем искру по проводу
-            runSpark();
-
-            // Запускаем хлопушки
-            setTimeout(() => launchConfetti(), 1000);
-
-            // Показываем экран победы
-            setTimeout(() => {
-                document.getElementById('victory-screen').classList.add('show');
-            }, 2500);
-        }
-
-        // Искра по проводу
-        function runSpark() {
-            const spark = document.getElementById('spark');
-            const wirePath = document.getElementById('wire-path');
-            const pathLength = wirePath.getTotalLength();
-            const container = document.querySelector('.tree-container');
-            const containerRect = container.getBoundingClientRect();
-            const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
-
-            spark.classList.add('active');
-
-            let startTime = null;
-            const duration = 2000;
-
-            function animate(timestamp) {
-                if (!startTime) startTime = timestamp;
-                const progress = (timestamp - startTime) / duration;
-
-                if (progress < 1) {
-                    const point = wirePath.getPointAtLength(progress * pathLength);
-                    
-                    // Масштабируем координаты SVG к экрану
-                    const scaleX = svgRect.width / 320;
-                    const scaleY = svgRect.height / 400;
-                    
-                    const screenX = point.x * scaleX;
-                    const screenY = point.y * scaleY;
-                    
-                    spark.style.left = screenX + 'px';
-                    spark.style.top = screenY + 'px';
-                    
-                    requestAnimationFrame(animate);
-                } else {
-                    spark.classList.remove('active');
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        // Хлопушки
-        function launchConfetti() {
-            const colors = ['#FF4444', '#FF8C00', '#FFD700', '#44FF44', '#00BFFF', '#4444FF', '#9B30FF'];
-            const container = document.body;
-
-            for (let i = 0; i < 50; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
-                confetti.style.left = Math.random() * 100 + '%';
-                confetti.style.top = '-10px';
-                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.width = (Math.random() * 10 + 5) + 'px';
-                confetti.style.height = (Math.random() * 10 + 5) + 'px';
-                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
-                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
-                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-
-                container.appendChild(confetti);
-
-                setTimeout(() => confetti.classList.add('active'), 10);
-                setTimeout(() => confetti.remove(), 4000);
-            }
-
-            // Вибрация
-            if (navigator.vibrate) {
-                navigator.vibrate([100, 50, 100, 50, 200]);
-            }
-        }
-
-        // Переход в меню
-        function goToMenu() {
-            if (window.Telegram && window.Telegram.WebApp) {
-                window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-            }
-            window.location.href = 'index.html';
-        }
-
-        // Начать заново
-        function restartGame() {
-            isComplete = false;
-            litCount = 0;
-            document.getElementById('lit-count').textContent = '0';
-            document.getElementById('victory-screen').classList.remove('show');
-
-            // Сбрасываем огоньки
-            const lights = document.querySelectorAll('.light-bulb');
-            lights.forEach(light => {
-                light.classList.remove('lit');
-                const circles = light.querySelectorAll('circle');
-                circles[0].setAttribute('fill', '#333');
-                circles[1].setAttribute('fill', '#666');
-            });
-
-            // Сбрасываем звезду
-            const star = document.getElementById('star-top');
-            star.classList.remove('lit');
-            star.querySelector('polygon').setAttribute('opacity', '0.5');
-
-            // Озвучиваем
-            speakColor('Давай ещё раз!');
-
-            // Вибрация
-            if (navigator.vibrate) {
-                navigator.vibrate(50);
-            }
-        }
-
-        // Telegram WebApp
-        if (window.Telegram && window.Telegram.WebApp) {
-            const tg = window.Telegram.WebApp;
-            tg.ready();
-            tg.expand();
-            tg.setHeaderColor('#1a1a4e');
-            tg.setBackgroundColor('#1a1a4e');
-        }
-
-        // Запуск
         createSnowflakes();
         createStars();
     </script>
