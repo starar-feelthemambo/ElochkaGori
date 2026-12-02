@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Лови зайку</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; min-height:100dvh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:#fff; user-select:none; touch-action:manipulation; overflow:hidden;
+    background:radial-gradient(circle at 50% 0%, #1b2a4a 0%, #0a0f1a 70%);
+  }
+
+  /* Шапка */
+  .hud{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; gap:10px;
+    background:linear-gradient(to bottom, rgba(10,15,26,.9), rgba(10,15,26,0));
+    pointer-events:none;
+  }
+  .hud .pill{
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.14);
+    padding:8px 14px; border-radius:14px;
+    font-size:15px; font-weight:600;
+    backdrop-filter:blur(8px);
+  }
+  .hud .timer{color:#ffe27a;}
+
+  /* Игровое поле */
+  #field{
+    position:fixed; inset:0;
+    overflow:hidden;
+  }
+
+  /* Зайка */
+  .rabbit{
+    position:absolute;
+    width:72px; height:72px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:52px; line-height:1;
+    cursor:pointer;
+    transition:left .12s ease-out, top .12s ease-out, transform .1s;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));
+    will-change:left, top;
+  }
+  .rabbit:active{transform:scale(.85);}
+
+  /* Всплывающее +1 */
+  .plusone{
+    position:absolute; font-size:22px; font-weight:800; color:#7dff9b;
+    pointer-events:none; animation:fly .7s ease-out forwards;
+    text-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  @keyframes fly{
+    0%{transform:translateY(0); opacity:1;}
+    100%{transform:translateY(-60px); opacity:0;}
+  }
+
+  /* Оверлей старта/финиша */
+  .overlay{
+    position:fixed; inset:0; z-index:20;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; padding:24px; text-align:center;
+    background:rgba(6,10,18,.82); backdrop-filter:blur(6px);
+  }
+  .overlay.hidden{display:none;}
+  .overlay h2{margin:0; font-size:clamp(24px,7vw,34px);}
+  .overlay p{margin:0; color:#a8b6d0; font-size:16px; line-height:1.5;}
+  .overlay .big{font-size:52px; font-weight:800; color:#ffe27a;}
+  .btn{
+    margin-top:6px;
+    padding:16px 40px; border-radius:18px; border:none;
+    font-size:18px; font-weight:700; color:#0a0f1a; cursor:pointer;
+    background:linear-gradient(145deg,#ffe27a,#ffb84a);
+    box-shadow:0 8px 24px rgba(255,200,80,.35);
+    transition:transform .1s;
+  }
+  .btn:active{transform:scale(.96);}
+
+  .back{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    z-index:30; font-size:13px; color:#8fa0c0; text-decoration:none;
+    padding:6px 14px; border-radius:12px; background:rgba(255,255,255,.06);
+  }
+</style>
+</head>
+<body>
+
+  <a class="back" href="index.html">← Меню</a>
+
+  <div class="hud">
+    <div class="pill">🐰 Поймано: <span id="score">0</span></div>
+    <div class="pill timer">⏱ <span id="time">30</span> с</div>
+  </div>
+
+  <div id="field"></div>
+
+  <div class="overlay" id="startOverlay">
+    <h2>Лови зайку 🐰</h2>
+    <p>Тапай по зайке, пока он не убежал.<br>У тебя 30 секунд!</p>
+    <button class="btn" id="startBtn">Начать</button>
+  </div>
+
+  <div class="overlay hidden" id="endOverlay">
+    <h2>Время вышло! ⏱</h2>
+    <p>Поймано зайцев:</p>
+    <div class="big" id="finalScore">0</div>
+    <p id="recordText"></p>
+    <button class="btn" id="restartBtn">Играть снова</button>
+  </div>
+
+<script>
+(function(){
+  const field        = document.getElementById('field');
+  const scoreEl      = document.getElementById('score');
+  const timeEl       = document.getElementById('time');
+  const startOverlay = document.getElementById('startOverlay');
+  const endOverlay   = document.getElementById('endOverlay');
+  const finalScoreEl = document.getElementById('finalScore');
+  const recordTextEl = document.getElementById('recordText');
+  const startBtn     = document.getElementById('startBtn');
+  const restartBtn   = document.getElementById('restartBtn');
+
+  const GAME_TIME   = 30;
+  const RABBIT_SIZE = 72;
+  const RECORD_KEY  = 'rabbit_best_score';
+
+  let score = 0;
+  let timeLeft = GAME_TIME;
+  let running = false;
+  let timerId = null;
+  let jumpId = null;
+  let currentRabbit = null;
+  let currentJumpDelay = 1000;
+
+  /* ---- Случайная позиция в пределах поля ---- */
+  function randomPosition(){
+    const w = window.innerWidth  - RABBIT_SIZE;
+    const h = window.innerHeight - RABBIT_SIZE;
+    const topSafe = 70; // не под шапку
+    const left = Math.random() * Math.max(w, 1);
+    const top  = topSafe + Math.random() * Math.max(h - topSafe, 1);
+    return { left, top };
+  }
+
+  /* ---- Создание зайки ---- */
+  function spawnRabbit(){
+    removeRabbit();
+    const r = document.createElement('div');
+    r.className = 'rabbit';
+    r.textContent = Math.random() < 0.5 ? '🐰' : '🐇';
+    const pos = randomPosition();
+    r.style.left = pos.left + 'px';
+    r.style.top  = pos.top  + 'px';
+    r.addEventListener('pointerdown', onRabbitHit, { passive: true });
+    field.appendChild(r);
+    currentRabbit = r;
+
+    scheduleJump();
+  }
+
+  function removeRabbit(){
+    if (currentRabbit){
+      currentRabbit.removeEventListener('pointerdown', onRabbitHit);
+      currentRabbit.remove();
+      currentRabbit = null;
+    }
+  }
+
+  /* ---- Прыжок зайки ---- */
+  function scheduleJump(){
+    clearTimeout(jumpId);
+    jumpId = setTimeout(() => {
+      if (!running || !currentRabbit) return;
+      const pos = randomPosition();
+      currentRabbit.style.left = pos.left + 'px';
+      currentRabbit.style.top  = pos.top  + 'px';
+
+      // Ускоряем прыжки со временем
+      currentJumpDelay = Math.max(350, currentJumpDelay - 35);
+      scheduleJump();
+    }, currentJumpDelay);
+  }
+
+  /* ---- Клик по зайке ---- */
+  function onRabbitHit(e){
+    e.preventDefault();
+    if (!running) return;
+
+    score++;
+    scoreEl.textContent = score;
+
+    // +1
+    const plus = document.createElement('div');
+    plus.className = 'plusone';
+    plus.textContent = '+1';
+    plus.style.left = (e.clientX - 12) + 'px';
+    plus.style.top  = (e.clientY - 24) + 'px';
+    document.body.appendChild(plus);
+    setTimeout(() => plus.remove(), 700);
+
+    // Мгновенно перепрыгивает после попадания
+    if (currentRabbit){
+      const pos = randomPosition();
+      currentRabbit.style.left = pos.left + 'px';
+      currentRabbit.style.top  = pos.top  + 'px';
+      currentJumpDelay = Math.max(350, currentJumpDelay - 20);
+      scheduleJump();
+    }
+  }
+
+  /* ---- Таймер ---- */
+  function tick(){
+    if (!running) return;
+    timeLeft--;
+    timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) endGame();
+  }
+
+  /* ---- Старт ---- */
+  function startGame(){
+    score = 0;
+    timeLeft = GAME_TIME;
+    currentJumpDelay = 1000;
+    scoreEl.textContent = '0';
+    timeEl.textContent = GAME_TIME;
+
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+
+    running = true;
+    spawnRabbit();
+
+    clearInterval(timerId);
+    timerId = setInterval(tick, 1000);
+  }
+
+  /* ---- Конец ---- */
+  function endGame(){
+    running = false;
+    clearInterval(timerId);
+    clearTimeout(jumpId);
+    removeRabbit();
+
+    finalScoreEl.textContent = score;
+
+    let best = Number(localStorage.getItem(RECORD_KEY) || 0);
+    if (score > best){
+      localStorage.setItem(RECORD_KEY, score);
+      recordTextEl.textContent = '🏆 Новый рекорд!';
+    } else {
+      recordTextEl.textContent = 'Лучший результат: ' + best;
+    }
+
+    endOverlay.classList.remove('hidden');
+  }
+
+  /* ---- События ---- */
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  // Пересчёт позиции при повороте/ресайзе
+  window.addEventListener('resize', () => {
+    if (running && currentRabbit){
+      const pos = randomPosition();
+      currentRabbit.style.left = pos.left + 'px';
+      currentRabbit.style.top  = pos.top  + 'px';
+    }
+  });
+})();
+</script>
+</body>
+</html>
