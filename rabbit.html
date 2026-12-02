@@ -2,276 +2,845 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лови зайку</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>🎄 Лови зайцев!</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
-  body{
-    margin:0; min-height:100dvh;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:#fff; user-select:none; touch-action:manipulation; overflow:hidden;
-    background:radial-gradient(circle at 50% 0%, #1b2a4a 0%, #0a0f1a 70%);
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(180deg, #0a1a3a 0%, #1a3a6a 40%, #2a5a8a 70%, #e8f4ff 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    touch-action: none;
+  }
+  #game {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+  }
+  /* звёзды */
+  #game::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 8%, #fff, transparent),
+      radial-gradient(2px 2px at 55% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(2px 2px at 65% 5%, #fff, transparent);
+    pointer-events: none;
+    animation: twinkle 3s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.6; } to { opacity: 1; } }
+
+  /* снег на земле */
+  #ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 15%;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #f0f8ff 30%, #fff 100%);
+    border-top: 3px solid rgba(255,255,255,0.8);
+    pointer-events: none;
+    z-index: 1;
   }
 
-  /* Шапка */
-  .hud{
-    position:fixed; top:0; left:0; right:0; z-index:10;
-    display:flex; justify-content:space-between; align-items:center;
-    padding:14px 16px; gap:10px;
-    background:linear-gradient(to bottom, rgba(10,15,26,.9), rgba(10,15,26,0));
-    pointer-events:none;
+  /* ёлки по бокам */
+  .tree {
+    position: absolute;
+    bottom: 10%;
+    width: 80px; height: 140px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.85;
   }
-  .hud .pill{
-    background:rgba(255,255,255,.1);
-    border:1px solid rgba(255,255,255,.14);
-    padding:8px 14px; border-radius:14px;
-    font-size:15px; font-weight:600;
-    backdrop-filter:blur(8px);
-  }
-  .hud .timer{color:#ffe27a;}
+  .tree.left { left: -10px; }
+  .tree.right { right: -10px; }
 
-  /* Игровое поле */
-  #field{
-    position:fixed; inset:0;
-    overflow:hidden;
+  /* гирлянда сверху */
+  #garland {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 40px;
+    pointer-events: none;
+    z-index: 5;
   }
 
-  /* Зайка */
-  .rabbit{
-    position:absolute;
-    width:72px; height:72px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:52px; line-height:1;
-    cursor:pointer;
-    transition:left .12s ease-out, top .12s ease-out, transform .1s;
-    filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));
-    will-change:left, top;
+  /* снежинки */
+  .snow {
+    position: absolute;
+    color: #fff;
+    font-size: 14px;
+    pointer-events: none;
+    opacity: 0.8;
+    animation: fall linear infinite;
+    z-index: 2;
   }
-  .rabbit:active{transform:scale(.85);}
-
-  /* Всплывающее +1 */
-  .plusone{
-    position:absolute; font-size:22px; font-weight:800; color:#7dff9b;
-    pointer-events:none; animation:fly .7s ease-out forwards;
-    text-shadow:0 2px 6px rgba(0,0,0,.5);
-  }
-  @keyframes fly{
-    0%{transform:translateY(0); opacity:1;}
-    100%{transform:translateY(-60px); opacity:0;}
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
   }
 
-  /* Оверлей старта/финиша */
-  .overlay{
-    position:fixed; inset:0; z-index:20;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; padding:24px; text-align:center;
-    background:rgba(6,10,18,.82); backdrop-filter:blur(6px);
+  .hud {
+    position: absolute; top: 50px; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 16px; z-index: 10;
+    pointer-events: none;
   }
-  .overlay.hidden{display:none;}
-  .overlay h2{margin:0; font-size:clamp(24px,7vw,34px);}
-  .overlay p{margin:0; color:#a8b6d0; font-size:16px; line-height:1.5;}
-  .overlay .big{font-size:52px; font-weight:800; color:#ffe27a;}
-  .btn{
-    margin-top:6px;
-    padding:16px 40px; border-radius:18px; border:none;
-    font-size:18px; font-weight:700; color:#0a0f1a; cursor:pointer;
-    background:linear-gradient(145deg,#ffe27a,#ffb84a);
-    box-shadow:0 8px 24px rgba(255,200,80,.35);
-    transition:transform .1s;
+  .score, .best, .timer {
+    background: rgba(180, 30, 30, 0.85);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(180,30,30,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    border: 2px solid #ffd84a;
   }
-  .btn:active{transform:scale(.96);}
+  .timer { color: #ffd84a; }
 
-  .back{
-    position:fixed; top:14px; left:50%; transform:translateX(-50%);
-    z-index:30; font-size:13px; color:#8fa0c0; text-decoration:none;
-    padding:6px 14px; border-radius:12px; background:rgba(255,255,255,.06);
+  .hare, .ball {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    will-change: transform;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
   }
+  .hare { width: 112px; height: 112px; z-index: 4; }
+  .ball { width: 224px; height: 224px; z-index: 3; }
+  .hare svg, .ball svg { width: 100%; height: 100%; display: block; }
+
+  .hare.dying {
+    animation: hareDie 0.4s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes hareDie {
+    0%   { transform: translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); }
+    50%  { transform: translate(-50%, -50%) scale(1.2, 0.6) rotate(var(--rot, 0deg)); }
+    100% { transform: translate(-50%, -50%) scale(0) rotate(var(--rot, 0deg)); opacity: 0; }
+  }
+  .ball.burst {
+    animation: ballBurst 0.5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ballBurst {
+    0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    30%  { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+  }
+
+  .pop {
+    position: absolute;
+    color: #ffd84a;
+    font-weight: 800;
+    font-size: 28px;
+    pointer-events: none;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6), 0 0 10px #ff6b6b;
+    animation: popUp 0.8s ease-out forwards;
+    z-index: 20;
+  }
+  @keyframes popUp {
+    0%   { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+    30%  { transform: translate(-50%, -25px) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -80px) scale(1); opacity: 0; }
+  }
+
+  /* осколки шара */
+  .shard {
+    position: absolute;
+    width: 14px; height: 14px;
+    pointer-events: none;
+    z-index: 15;
+    animation: shardFly 0.7s ease-out forwards;
+  }
+  @keyframes shardFly {
+    0%   { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(720deg); opacity: 0; }
+  }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(10, 26, 58, 0.75);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    z-index: 30;
+    text-align: center;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 {
+    font-size: 30px; margin-bottom: 8px;
+    color: #ffd84a;
+    text-shadow: 0 2px 8px rgba(255,216,74,0.5);
+  }
+  .overlay p { font-size: 15px; opacity: 0.9; margin-bottom: 20px; max-width: 300px; line-height: 1.4; }
+  .overlay .final { font-size: 56px; font-weight: 800; color: #ffd84a; margin: 10px 0; text-shadow: 0 4px 12px rgba(255,216,74,0.6); }
+
+  .btn {
+    background: linear-gradient(135deg, #c62828, #8e0000);
+    color: #fff; border: 2px solid #ffd84a;
+    padding: 14px 32px;
+    font-size: 17px; font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(198,40,40,0.5);
+    transition: transform 0.1s;
+    margin: 6px;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn.secondary {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20);
+    box-shadow: 0 6px 16px rgba(46,125,50,0.5);
+  }
+
+  .leaderboard {
+    width: 100%; max-width: 320px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid rgba(255,216,74,0.3);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .lb-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row .rank { color: #ffd84a; font-weight: 700; min-width: 30px; }
+  .lb-row .name { flex: 1; text-align: left; margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-row .sc { color: #ffd84a; font-weight: 700; margin-left: 10px; }
+  .lb-empty { opacity: 0.6; padding: 10px; font-size: 13px; }
+
+  .name-input {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid #ffd84a;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 16px;
+    border-radius: 12px;
+    width: 100%; max-width: 260px;
+    margin: 10px 0;
+    text-align: center;
+    outline: none;
+  }
+  .name-input::placeholder { color: rgba(255,255,255,0.5); }
 </style>
 </head>
 <body>
+<div id="game">
+  <div id="ground"></div>
 
-  <a class="back" href="index.html">← Меню</a>
+  <!-- Ёлки -->
+  <svg class="tree left" viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="40,10 15,60 30,60 10,100 35,100 20,130 60,130 45,100 70,100 50,60 65,60" fill="#1a5a2a"/>
+    <rect x="35" y="125" width="10" height="15" fill="#5a3a1a"/>
+    <circle cx="30" cy="50" r="3" fill="#ffd84a"/>
+    <circle cx="50" cy="80" r="3" fill="#c62828"/>
+    <circle cx="35" cy="110" r="3" fill="#ffd84a"/>
+  </svg>
+  <svg class="tree right" viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="40,10 15,60 30,60 10,100 35,100 20,130 60,130 45,100 70,100 50,60 65,60" fill="#1a5a2a"/>
+    <rect x="35" y="125" width="10" height="15" fill="#5a3a1a"/>
+    <circle cx="45" cy="45" r="3" fill="#c62828"/>
+    <circle cx="30" cy="85" r="3" fill="#ffd84a"/>
+    <circle cx="50" cy="115" r="3" fill="#c62828"/>
+  </svg>
+
+  <!-- Гирлянда -->
+  <svg id="garland" viewBox="0 0 400 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,5 Q100,25 200,5 T400,5" stroke="#2a5a2a" stroke-width="2" fill="none"/>
+    <circle cx="40" cy="18" r="5" fill="#ffd84a"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/></circle>
+    <circle cx="100" cy="22" r="5" fill="#c62828"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/></circle>
+    <circle cx="160" cy="15" r="5" fill="#4fc3f7"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle>
+    <circle cx="220" cy="20" r="5" fill="#ffd84a"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="280" cy="12" r="5" fill="#c62828"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+    <circle cx="340" cy="22" r="5" fill="#4fc3f7"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/></circle>
+  </svg>
 
   <div class="hud">
-    <div class="pill">🐰 Поймано: <span id="score">0</span></div>
-    <div class="pill timer">⏱ <span id="time">30</span> с</div>
+    <div class="score">🐰 <span id="score">0</span></div>
+    <div class="timer">⏱ <span id="time">30</span></div>
+    <div class="best">🏆 <span id="best">0</span></div>
   </div>
 
-  <div id="field"></div>
-
-  <div class="overlay" id="startOverlay">
-    <h2>Лови зайку 🐰</h2>
-    <p>Тапай по зайке, пока он не убежал.<br>У тебя 30 секунд!</p>
-    <button class="btn" id="startBtn">Начать</button>
+  <div class="overlay" id="startScreen">
+    <h1>🎄 Лови зайцев!</h1>
+    <p>Тапай по зайцам — сачком! 🥅<br>Лови ёлочные шары — они звенят и дают +3! 🎄<br>У тебя 30 секунд!</p>
+    <button class="btn" id="startBtn">🎅 Начать игру</button>
+    <button class="btn secondary" id="lbBtn">🏆 Таблица лидеров</button>
+    <div class="leaderboard hidden" id="startLb"></div>
   </div>
 
-  <div class="overlay hidden" id="endOverlay">
-    <h2>Время вышло! ⏱</h2>
-    <p>Поймано зайцев:</p>
-    <div class="big" id="finalScore">0</div>
-    <p id="recordText"></p>
-    <button class="btn" id="restartBtn">Играть снова</button>
+  <div class="overlay hidden" id="endScreen">
+    <h1 id="endTitle">🎉 Отлично!</h1>
+    <div class="final" id="finalScore">0</div>
+    <p id="endText">С Новым годом! 🎄</p>
+    <input type="text" class="name-input hidden" id="nameInput" placeholder="Твоё имя" maxlength="16">
+    <button class="btn hidden" id="saveBtn">💾 Сохранить результат</button>
+    <button class="btn" id="restartBtn">🔄 Играть снова</button>
+    <button class="btn secondary" id="endLbBtn">🏆 Лидеры</button>
+    <div class="leaderboard hidden" id="endLb"></div>
   </div>
+</div>
 
 <script>
-(function(){
-  const field        = document.getElementById('field');
-  const scoreEl      = document.getElementById('score');
-  const timeEl       = document.getElementById('time');
-  const startOverlay = document.getElementById('startOverlay');
-  const endOverlay   = document.getElementById('endOverlay');
-  const finalScoreEl = document.getElementById('finalScore');
-  const recordTextEl = document.getElementById('recordText');
-  const startBtn     = document.getElementById('startBtn');
-  const restartBtn   = document.getElementById('restartBtn');
+(() => {
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.disableVerticalSwipes?.();
+  }
 
-  const GAME_TIME   = 30;
-  const RABBIT_SIZE = 72;
-  const RECORD_KEY  = 'rabbit_best_score';
+  const game = document.getElementById('game');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const timeEl = document.getElementById('time');
+  const startScreen = document.getElementById('startScreen');
+  const endScreen = document.getElementById('endScreen');
+  const finalScore = document.getElementById('finalScore');
+  const endText = document.getElementById('endText');
+  const endTitle = document.getElementById('endTitle');
+  const nameInput = document.getElementById('nameInput');
+  const saveBtn = document.getElementById('saveBtn');
 
+  let entities = [];
   let score = 0;
-  let timeLeft = GAME_TIME;
+  let best = parseInt(localStorage.getItem('hareBest') || '0', 10);
   let running = false;
+  let timeLeft = 30;
   let timerId = null;
-  let jumpId = null;
-  let currentRabbit = null;
-  let currentJumpDelay = 1000;
+  const MAX_HARES = 5;
+  const MAX_BALLS = 2;
 
-  /* ---- Случайная позиция в пределах поля ---- */
-  function randomPosition(){
-    const w = window.innerWidth  - RABBIT_SIZE;
-    const h = window.innerHeight - RABBIT_SIZE;
-    const topSafe = 70; // не под шапку
-    const left = Math.random() * Math.max(w, 1);
-    const top  = topSafe + Math.random() * Math.max(h - topSafe, 1);
-    return { left, top };
+  bestEl.textContent = best;
+
+  // ===== ЗВУКИ через Web Audio API =====
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e) { return null; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
   }
 
-  /* ---- Создание зайки ---- */
-  function spawnRabbit(){
-    removeRabbit();
-    const r = document.createElement('div');
-    r.className = 'rabbit';
-    r.textContent = Math.random() < 0.5 ? '🐰' : '🐇';
-    const pos = randomPosition();
-    r.style.left = pos.left + 'px';
-    r.style.top  = pos.top  + 'px';
-    r.addEventListener('pointerdown', onRabbitHit, { passive: true });
-    field.appendChild(r);
-    currentRabbit = r;
-
-    scheduleJump();
+  // Звук сачка: короткий "вжух" — шум с фильтром
+  function playSwish() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufferSize = ctx.sampleRate * 0.2;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1500, now);
+    filter.frequency.exponentialRampToValueAtTime(400, now + 0.15);
+    filter.Q.value = 3;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.4, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start(now); src.stop(now + 0.2);
   }
 
-  function removeRabbit(){
-    if (currentRabbit){
-      currentRabbit.removeEventListener('pointerdown', onRabbitHit);
-      currentRabbit.remove();
-      currentRabbit = null;
+  // Звук осколка: звон стекла
+  function playShatter() {
+    const ctx = getAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    // несколько высокочастотных тонов с быстрым затуханием
+    const freqs = [2400, 3200, 4100, 5200];
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = f;
+      const gain = ctx.createGain();
+      const start = now + i * 0.01;
+      gain.gain.setValueAtTime(0.15, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.4);
+    });
+    // добавим шум-щелчок
+    const bufferSize = ctx.sampleRate * 0.05;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufferSize, 3);
+    const src = ctx.createBufferSource(); src.buffer = buffer;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+    const gain = ctx.createGain(); gain.gain.value = 0.3;
+    src.connect(hp); hp.connect(gain); gain.connect(ctx.destination);
+    src.start(now); src.stop(now + 0.05);
+  }
+
+  // ===== SVG зайца (белый, новогодний) =====
+  const hareSVG = `
+    <svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/2000/svg">
+      <!-- уши -->
+      <ellipse cx="-15" cy="-40" rx="8" ry="24" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <ellipse cx="15" cy="-40" rx="8" ry="24" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <ellipse cx="-15" cy="-38" rx="4" ry="18" fill="#ffcdd2"/>
+      <ellipse cx="15" cy="-38" rx="4" ry="18" fill="#ffcdd2"/>
+      <!-- шапка Санты -->
+      <path d="M -22 -28 Q 0 -55 22 -28 Q 15 -32 0 -34 Q -15 -32 -22 -28 Z" fill="#c62828"/>
+      <circle cx="0" cy="-52" r="6" fill="#fff"/>
+      <rect x="-24" y="-28" width="48" height="6" rx="3" fill="#fff"/>
+      <!-- голова -->
+      <ellipse cx="0" cy="-10" rx="28" ry="26" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <!-- глаза -->
+      <circle cx="-10" cy="-14" r="3.5" fill="#1a1a1a"/>
+      <circle cx="10" cy="-14" r="3.5" fill="#1a1a1a"/>
+      <circle cx="-9" cy="-15" r="1" fill="#fff"/>
+      <circle cx="11" cy="-15" r="1" fill="#fff"/>
+      <!-- нос -->
+      <ellipse cx="0" cy="-5" rx="3" ry="2" fill="#ff8a80"/>
+      <!-- щёчки -->
+      <circle cx="-18" cy="-4" r="4" fill="#ffcdd2" opacity="0.7"/>
+      <circle cx="18" cy="-4" r="4" fill="#ffcdd2" opacity="0.7"/>
+      <!-- рот -->
+      <path d="M -4 0 Q 0 3 4 0" stroke="#1a1a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- тело -->
+      <ellipse cx="0" cy="25" rx="30" ry="22" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <!-- шарф -->
+      <path d="M -26 8 Q 0 14 26 8 L 24 16 Q 0 22 -24 16 Z" fill="#c62828"/>
+      <rect x="18" y="12" width="6" height="14" rx="2" fill="#c62828"/>
+      <line x1="-20" y1="10" x2="-18" y2="14" stroke="#fff" stroke-width="1"/>
+      <line x1="-10" y1="12" x2="-8" y2="16" stroke="#fff" stroke-width="1"/>
+      <line x1="0" y1="13" x2="2" y2="17" stroke="#fff" stroke-width="1"/>
+      <line x1="10" y1="12" x2="12" y2="16" stroke="#fff" stroke-width="1"/>
+      <!-- лапки -->
+      <ellipse cx="-18" cy="42" rx="8" ry="5" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <ellipse cx="18" cy="42" rx="8" ry="5" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <!-- хвостик -->
+      <circle cx="25" cy="28" r="6" fill="#fff" stroke="#ddd" stroke-width="1"/>
+    </svg>
+  `;
+
+  // ===== SVG ёлочного шара =====
+  const BALL_COLORS = [
+    { main: '#c62828', light: '#ff6b6b', dark: '#7f0000' },  // красный
+    { main: '#ffd84a', light: '#ffeb8a', dark: '#b8860b' },  // золотой
+    { main: '#1976d2', light: '#64b5f6', dark: '#003c8f' },  // синий
+    { main: '#388e3c', light: '#81c784', dark: '#003d00' },  // зелёный
+    { main: '#8e24aa', light: '#ce93d8', dark: '#4a0072' },  // фиолетовый
+  ];
+
+  function makeBallSVG() {
+    const c = BALL_COLORS[Math.floor(Math.random() * BALL_COLORS.length)];
+    return `
+      <svg viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bg${c.main.slice(1)}" cx="35%" cy="35%">
+            <stop offset="0%" stop-color="${c.light}"/>
+            <stop offset="60%" stop-color="${c.main}"/>
+            <stop offset="100%" stop-color="${c.dark}"/>
+          </radialGradient>
+        </defs>
+        <!-- петелька -->
+        <rect x="-4" y="-110" width="8" height="14" fill="#b8860b"/>
+        <path d="M -10 -110 Q 0 -125 10 -110" stroke="#b8860b" stroke-width="3" fill="none"/>
+        <!-- шар -->
+        <circle cx="0" cy="10" r="95" fill="url(#bg${c.main.slice(1)})" stroke="${c.dark}" stroke-width="2"/>
+        <!-- блик -->
+        <ellipse cx="-35" cy="-25" rx="25" ry="35" fill="#fff" opacity="0.4"/>
+        <ellipse cx="-45" cy="-40" rx="8" ry="12" fill="#fff" opacity="0.7"/>
+        <!-- узор-снежинка -->
+        <g opacity="0.5" stroke="#fff" stroke-width="2" fill="none" transform="translate(20, 30)">
+          <line x1="-15" y1="0" x2="15" y2="0"/>
+          <line x1="0" y1="-15" x2="0" y2="15"/>
+          <line x1="-10" y1="-10" x2="10" y2="10"/>
+          <line x1="-10" y1="10" x2="10" y2="-10"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  // ===== Сущности =====
+  class Hare {
+    constructor() {
+      this.el = document.createElement('div');
+      this.el.className = 'hare';
+      this.el.innerHTML = hareSVG;
+      game.appendChild(this.el);
+
+      const w = game.clientWidth;
+      const h = game.clientHeight;
+      this.x = 80 + Math.random() * (w - 160);
+      this.y = 120 + Math.random() * (h - 260);
+      this.angle = Math.random() * Math.PI * 2;
+      this.speed = 1.5 + Math.random() * 1.5;
+      this.turnTimer = 0;
+      this.wiggle = 0;
+      this.alive = true;
+      this.points = 1;
+
+      this.render();
+      this.bindEvents();
+    }
+
+    bindEvents() {
+      const kill = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!this.alive || !running) return;
+        this.die();
+      };
+      this.el.addEventListener('touchstart', kill, { passive: false });
+      this.el.addEventListener('mousedown', kill);
+    }
+
+    die() {
+      this.alive = false;
+      score += this.points;
+      scoreEl.textContent = score;
+      updateBest();
+      this.el.classList.add('dying');
+      this.showPop();
+      playSwish();
+      setTimeout(() => this.el.remove(), 450);
+      setTimeout(() => {
+        if (running) entities = entities.filter(b => b !== this);
+        spawnHare();
+      }, 400);
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    }
+
+    showPop() {
+      const p = document.createElement('div');
+      p.className = 'pop';
+      p.textContent = `+${this.points}`;
+      p.style.left = this.x + 'px';
+      p.style.top = this.y + 'px';
+      game.appendChild(p);
+      setTimeout(() => p.remove(), 800);
+    }
+
+    update(dt) {
+      if (!this.alive) return;
+      const w = game.clientWidth;
+      const h = game.clientHeight;
+
+      this.turnTimer -= dt;
+      if (this.turnTimer <= 0) {
+        this.angle += (Math.random() - 0.5) * 1.8;
+        this.turnTimer = 400 + Math.random() * 1200;
+      }
+
+      this.x += Math.cos(this.angle) * this.speed * (dt / 16);
+      this.y += Math.sin(this.angle) * this.speed * (dt / 16);
+
+      if (this.x < 60) { this.x = 60; this.angle = Math.PI - this.angle; }
+      if (this.x > w - 60) { this.x = w - 60; this.angle = Math.PI - this.angle; }
+      if (this.y < 110) { this.y = 110; this.angle = -this.angle; }
+      if (this.y > h - 100) { this.y = h - 100; this.angle = -this.angle; }
+
+      this.wiggle += dt * 0.015;
+      this.render();
+    }
+
+    render() {
+      const rot = this.angle * 180 / Math.PI + 90;
+      const wiggle = Math.sin(this.wiggle) * 4;
+      this.el.style.left = this.x + 'px';
+      this.el.style.top = this.y + 'px';
+      this.el.style.setProperty('--rot', rot + 'deg');
+      this.el.style.transform = `translate(-50%, -50%) rotate(${rot}deg) translateY(${wiggle}px)`;
+    }
+
+    destroy() { this.alive = false; this.el.remove(); }
+  }
+
+  class Ball {
+    constructor() {
+      this.el = document.createElement('div');
+      this.el.className = 'ball';
+      this.el.innerHTML = makeBallSVG();
+      game.appendChild(this.el);
+
+      const w = game.clientWidth;
+      const h = game.clientHeight;
+      // стартует с края, катится по прямой
+      const fromLeft = Math.random() < 0.5;
+      this.x = fromLeft ? -100 : w + 100;
+      this.y = 150 + Math.random() * (h - 300);
+      const targetY = 150 + Math.random() * (h - 300);
+      const dx = fromLeft ? 1 : -1;
+      const dy = (targetY - this.y) / (w + 200) * dx;
+      this.vx = dx * (2 + Math.random() * 1.5);
+      this.vy = dy * (2 + Math.random() * 1.5);
+      this.rot = 0;
+      this.rotSpeed = (Math.random() * 2 + 2) * (Math.random() < 0.5 ? 1 : -1);
+      this.alive = true;
+      this.points = 3;
+
+      this.render();
+      this.bindEvents();
+    }
+
+    bindEvents() {
+      const kill = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!this.alive || !running) return;
+        this.die();
+      };
+      this.el.addEventListener('touchstart', kill, { passive: false });
+      this.el.addEventListener('mousedown', kill);
+    }
+
+    die() {
+      this.alive = false;
+      score += this.points;
+      scoreEl.textContent = score;
+      updateBest();
+      this.showShards();
+      this.el.classList.add('burst');
+      this.showPop();
+      playShatter();
+      setTimeout(() => this.el.remove(), 550);
+      setTimeout(() => {
+        if (running) entities = entities.filter(b => b !== this);
+        spawnBall();
+      }, 1500 + Math.random() * 2000);
+      if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+    }
+
+    showShards() {
+      const colors = ['#c62828', '#ffd84a', '#1976d2', '#388e3c', '#fff'];
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('div');
+        s.className = 'shard';
+        s.style.left = this.x + 'px';
+        s.style.top = this.y + 'px';
+        s.style.background = colors[Math.floor(Math.random() * colors.length)];
+        s.style.clipPath = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 80 + Math.random() * 120;
+        s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        game.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+      }
+    }
+
+    showPop() {
+      const p = document.createElement('div');
+      p.className = 'pop';
+      p.textContent = `+${this.points} 🎄`;
+      p.style.left = this.x + 'px';
+      p.style.top = this.y + 'px';
+      game.appendChild(p);
+      setTimeout(() => p.remove(), 800);
+    }
+
+    update(dt) {
+      if (!this.alive) return;
+      const w = game.clientWidth;
+      const h = game.clientHeight;
+
+      this.x += this.vx * (dt / 16);
+      this.y += this.vy * (dt / 16);
+      this.rot += this.rotSpeed * (dt / 16);
+
+      // отскок от верха/низа
+      if (this.y < 120) { this.y = 120; this.vy = Math.abs(this.vy); }
+      if (this.y > h - 120) { this.y = h - 120; this.vy = -Math.abs(this.vy); }
+
+      // если ушёл за экран — удаляем и спавним нового
+      if (this.x < -150 || this.x > w + 150) {
+        this.alive = false;
+        this.el.remove();
+        entities = entities.filter(b => b !== this);
+        setTimeout(() => { if (running) spawnBall(); }, 800);
+        return;
+      }
+
+      this.render();
+    }
+
+    render() {
+      this.el.style.left = this.x + 'px';
+      this.el.style.top = this.y + 'px';
+      this.el.style.transform = `translate(-50%, -50%) rotate(${this.rot}deg)`;
+    }
+
+    destroy() { this.alive = false; this.el.remove(); }
+  }
+
+  function spawnHare() {
+    if (entities.filter(e => e instanceof Hare && e.alive).length >= MAX_HARES) return;
+    entities.push(new Hare());
+  }
+  function spawnBall() {
+    if (entities.filter(e => e instanceof Ball && e.alive).length >= MAX_BALLS) return;
+    entities.push(new Ball());
+  }
+
+  function updateBest() {
+    if (score > best) {
+      best = score;
+      bestEl.textContent = best;
+      localStorage.setItem('hareBest', String(best));
     }
   }
 
-  /* ---- Прыжок зайки ---- */
-  function scheduleJump(){
-    clearTimeout(jumpId);
-    jumpId = setTimeout(() => {
-      if (!running || !currentRabbit) return;
-      const pos = randomPosition();
-      currentRabbit.style.left = pos.left + 'px';
-      currentRabbit.style.top  = pos.top  + 'px';
-
-      // Ускоряем прыжки со временем
-      currentJumpDelay = Math.max(350, currentJumpDelay - 35);
-      scheduleJump();
-    }, currentJumpDelay);
-  }
-
-  /* ---- Клик по зайке ---- */
-  function onRabbitHit(e){
-    e.preventDefault();
-    if (!running) return;
-
-    score++;
-    scoreEl.textContent = score;
-
-    // +1
-    const plus = document.createElement('div');
-    plus.className = 'plusone';
-    plus.textContent = '+1';
-    plus.style.left = (e.clientX - 12) + 'px';
-    plus.style.top  = (e.clientY - 24) + 'px';
-    document.body.appendChild(plus);
-    setTimeout(() => plus.remove(), 700);
-
-    // Мгновенно перепрыгивает после попадания
-    if (currentRabbit){
-      const pos = randomPosition();
-      currentRabbit.style.left = pos.left + 'px';
-      currentRabbit.style.top  = pos.top  + 'px';
-      currentJumpDelay = Math.max(350, currentJumpDelay - 20);
-      scheduleJump();
+  // ===== Снежинки =====
+  function spawnSnow() {
+    const flakes = ['❄', '❅', '❆', '✦'];
+    for (let i = 0; i < 25; i++) {
+      const s = document.createElement('div');
+      s.className = 'snow';
+      s.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      s.style.left = Math.random() * 100 + '%';
+      s.style.fontSize = (10 + Math.random() * 14) + 'px';
+      s.style.animationDuration = (6 + Math.random() * 8) + 's';
+      s.style.animationDelay = -Math.random() * 10 + 's';
+      s.style.opacity = 0.4 + Math.random() * 0.5;
+      game.appendChild(s);
     }
   }
+  spawnSnow();
 
-  /* ---- Таймер ---- */
-  function tick(){
+  // ===== Игровой цикл =====
+  let lastTime = 0;
+  function loop(t) {
     if (!running) return;
-    timeLeft--;
-    timeEl.textContent = timeLeft;
-    if (timeLeft <= 0) endGame();
+    const dt = lastTime ? t - lastTime : 16;
+    lastTime = t;
+    for (const e of entities) e.update(dt);
+    requestAnimationFrame(loop);
   }
 
-  /* ---- Старт ---- */
-  function startGame(){
+  function startGame() {
+    for (const e of entities) e.destroy();
+    entities = [];
     score = 0;
-    timeLeft = GAME_TIME;
-    currentJumpDelay = 1000;
-    scoreEl.textContent = '0';
-    timeEl.textContent = GAME_TIME;
-
-    startOverlay.classList.add('hidden');
-    endOverlay.classList.add('hidden');
-
+    scoreEl.textContent = 0;
+    timeLeft = 30;
+    timeEl.textContent = timeLeft;
     running = true;
-    spawnRabbit();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
 
-    clearInterval(timerId);
-    timerId = setInterval(tick, 1000);
+    for (let i = 0; i < MAX_HARES; i++) spawnHare();
+    for (let i = 0; i < MAX_BALLS; i++) setTimeout(() => spawnBall(), i * 1500);
+
+    lastTime = 0;
+    requestAnimationFrame(loop);
+
+    timerId = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
   }
 
-  /* ---- Конец ---- */
-  function endGame(){
+  function endGame() {
     running = false;
     clearInterval(timerId);
-    clearTimeout(jumpId);
-    removeRabbit();
+    for (const e of entities) e.destroy();
+    entities = [];
+    finalScore.textContent = score;
 
-    finalScoreEl.textContent = score;
+    if (score === 0) { endTitle.textContent = '😅 Попробуй ещё!'; endText.textContent = 'Зайцы убежали...'; }
+    else if (score < 15) { endTitle.textContent = '🎄 Неплохо!'; endText.textContent = 'Но можешь лучше 😉'; }
+    else if (score < 30) { endTitle.textContent = '🎉 Отлично!'; endText.textContent = 'Ты настоящий охотник! 🔥'; }
+    else { endTitle.textContent = '🏆 Легенда!'; endText.textContent = 'С Новым годом! 🎄✨'; }
 
-    let best = Number(localStorage.getItem(RECORD_KEY) || 0);
-    if (score > best){
-      localStorage.setItem(RECORD_KEY, score);
-      recordTextEl.textContent = '🏆 Новый рекорд!';
+    // если результат попадает в топ-10 — просим имя
+    const lb = getLeaderboard();
+    const qualifies = lb.length < 10 || score > (lb[lb.length - 1]?.score || 0);
+    if (qualifies && score > 0) {
+      nameInput.classList.remove('hidden');
+      saveBtn.classList.remove('hidden');
+      nameInput.value = localStorage.getItem('hareName') || '';
+      setTimeout(() => nameInput.focus(), 100);
     } else {
-      recordTextEl.textContent = 'Лучший результат: ' + best;
+      nameInput.classList.add('hidden');
+      saveBtn.classList.add('hidden');
     }
 
-    endOverlay.classList.remove('hidden');
+    endScreen.classList.remove('hidden');
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    if (tg) tg.sendData?.(JSON.stringify({ type: 'result', score }));
   }
 
-  /* ---- События ---- */
-  startBtn.addEventListener('click', startGame);
-  restartBtn.addEventListener('click', startGame);
-
-  // Пересчёт позиции при повороте/ресайзе
-  window.addEventListener('resize', () => {
-    if (running && currentRabbit){
-      const pos = randomPosition();
-      currentRabbit.style.left = pos.left + 'px';
-      currentRabbit.style.top  = pos.top  + 'px';
+  // ===== Таблица лидеров =====
+  function getLeaderboard() {
+    try {
+      return JSON.parse(localStorage.getItem('hareLb') || '[]');
+    } catch { return []; }
+  }
+  function saveLeaderboard(lb) {
+    localStorage.setItem('hareLb', JSON.stringify(lb));
+  }
+  function renderLeaderboard(container) {
+    const lb = getLeaderboard();
+    if (lb.length === 0) {
+      container.innerHTML = '<div class="lb-empty">Пока никого нет. Стань первым! 🥇</div>';
+    } else {
+      container.innerHTML = lb.map((e, i) => `
+        <div class="lb-row">
+          <span class="rank">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1)+'.'}</span>
+          <span class="name">${escapeHtml(e.name)}</span>
+          <span class="sc">${e.score}</span>
+        </div>
+      `).join('');
     }
+    container.classList.remove('hidden');
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ===== События =====
+  document.getElementById('startBtn').addEventListener('click', () => {
+    getAudio(); // разблокируем звук по первому тапу
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    startGame();
   });
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    startGame();
+  });
+  document.getElementById('lbBtn').addEventListener('click', () => {
+    renderLeaderboard(document.getElementById('startLb'));
+  });
+  document.getElementById('endLbBtn').addEventListener('click', () => {
+    renderLeaderboard(document.getElementById('endLb'));
+  });
+  saveBtn.addEventListener('click', () => {
+    const name = nameInput.value.trim() || 'Аноним';
+    localStorage.setItem('hareName', name);
+    const lb = getLeaderboard();
+    lb.push({ name, score, date: Date.now() });
+    lb.sort((a, b) => b.score - a.score);
+    saveLeaderboard(lb.slice(0, 10));
+    nameInput.classList.add('hidden');
+    saveBtn.classList.add('hidden');
+    renderLeaderboard(document.getElementById('endLb'));
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  });
+
+  // защита от зума/скролла
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 })();
 </script>
 </body>
