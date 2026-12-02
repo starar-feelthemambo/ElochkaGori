@@ -28,10 +28,8 @@
         /* === СНЕЖИНКИ === */
         .snowflakes {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             pointer-events: none;
             z-index: 1;
         }
@@ -40,38 +38,26 @@
             position: absolute;
             top: -10px;
             color: white;
-            font-size: 1em;
             animation: fall linear infinite;
-            opacity: 0.8;
             text-shadow: 0 0 5px rgba(255,255,255,0.5);
         }
 
         @keyframes fall {
-            0% {
-                transform: translateY(-10px) rotate(0deg);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(100vh) rotate(360deg);
-                opacity: 0.3;
-            }
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
         }
 
-        /* === ЗВЁЗДЫ НА ФОНЕ === */
+        /* === ЗВЁЗДЫ === */
         .stars {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             pointer-events: none;
             z-index: 0;
         }
 
         .star {
             position: absolute;
-            width: 3px;
-            height: 3px;
             background: white;
             border-radius: 50%;
             animation: twinkle 2s ease-in-out infinite alternate;
@@ -87,11 +73,11 @@
             position: relative;
             z-index: 10;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .title h1 {
-            font-size: 28px;
+            font-size: 24px;
             color: #fff;
             text-shadow: 0 0 20px rgba(255, 200, 50, 0.8), 0 2px 4px rgba(0,0,0,0.3);
             letter-spacing: 2px;
@@ -99,7 +85,7 @@
         }
 
         .title p {
-            font-size: 14px;
+            font-size: 13px;
             color: rgba(255,255,255,0.7);
             margin-top: 4px;
         }
@@ -109,43 +95,54 @@
             100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5), 0 2px 4px rgba(0,0,0,0.3); }
         }
 
-        /* === КОНТЕЙНЕР ЁЛКИ И КНОПОК === */
-        .game-container {
-            position: relative;
-            width: 320px;
-            height: 320px;
+        /* === ГЛАВНЫЙ LAYOUT: 3 колонки === */
+        .main-layout {
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            padding: 0 8px;
         }
 
-        /* === ЁЛОЧКА === */
+        /* Колонки с кнопками */
+        .side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Центральная колонка — ёлка */
+        .center-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
         .tree-wrapper {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 5;
             animation: treeBounce 3s ease-in-out infinite;
         }
 
         @keyframes treeBounce {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); }
-            50% { transform: translate(-50%, -52%) scale(1.03); }
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.03) translateY(-4px); }
         }
 
         .tree-svg {
-            width: 160px;
-            height: 200px;
+            width: 140px;
+            height: 180px;
             filter: drop-shadow(0 0 20px rgba(0, 255, 100, 0.3));
         }
 
-        /* === КНОПКИ ПО КРУГУ === */
+        /* === КНОПКИ === */
         .game-btn {
-            position: absolute;
-            width: 80px;
-            height: 80px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
             border: 3px solid rgba(255,255,255,0.3);
             background: rgba(255,255,255,0.1);
@@ -157,104 +154,36 @@
             justify-content: center;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 10;
             text-decoration: none;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
         }
 
         .game-btn:hover, .game-btn:active {
-            transform: scale(1.15);
+            transform: scale(1.12);
             border-color: rgba(255,255,255,0.8);
             background: rgba(255,255,255,0.25);
             box-shadow: 0 6px 25px rgba(255, 200, 50, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
         }
 
         .game-btn .icon {
-            font-size: 32px;
-            margin-bottom: 2px;
+            font-size: 28px;
+            margin-bottom: 1px;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
 
         .game-btn .label {
-            font-size: 9px;
+            font-size: 8px;
             color: white;
             text-align: center;
             font-weight: 600;
             text-shadow: 0 1px 3px rgba(0,0,0,0.5);
             line-height: 1.1;
-            padding: 0 4px;
+            padding: 0 2px;
         }
 
-        /* Позиции кнопок по кругу */
-        .btn-rabbit {
-            top: 5%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, rgba(255, 150, 150, 0.3), rgba(255, 100, 100, 0.2));
-            border-color: rgba(255, 150, 150, 0.5);
-        }
-
-        .btn-rabbit:hover, .btn-rabbit:active {
-            background: linear-gradient(135deg, rgba(255, 150, 150, 0.5), rgba(255, 100, 100, 0.4));
-        }
-
-        .btn-tree {
-            bottom: 5%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, rgba(100, 255, 150, 0.3), rgba(50, 200, 100, 0.2));
-            border-color: rgba(100, 255, 150, 0.5);
-        }
-
-        .btn-tree:hover, .btn-tree:active {
-            background: linear-gradient(135deg, rgba(100, 255, 150, 0.5), rgba(50, 200, 100, 0.4));
-        }
-
-        .btn-snow {
-            top: 25%;
-            right: -5%;
-            background: linear-gradient(135deg, rgba(150, 200, 255, 0.3), rgba(100, 150, 255, 0.2));
-            border-color: rgba(150, 200, 255, 0.5);
-        }
-
-        .btn-snow:hover, .btn-snow:active {
-            background: linear-gradient(135deg, rgba(150, 200, 255, 0.5), rgba(100, 150, 255, 0.4));
-        }
-
-        .btn-gift {
-            top: 25%;
-            left: -5%;
-            background: linear-gradient(135deg, rgba(255, 200, 100, 0.3), rgba(255, 150, 50, 0.2));
-            border-color: rgba(255, 200, 100, 0.5);
-        }
-
-        .btn-gift:hover, .btn-gift:active {
-            background: linear-gradient(135deg, rgba(255, 200, 100, 0.5), rgba(255, 150, 50, 0.4));
-        }
-
-        .btn-santa {
-            bottom: 25%;
-            right: -5%;
-            background: linear-gradient(135deg, rgba(255, 100, 100, 0.3), rgba(200, 50, 50, 0.2));
-            border-color: rgba(255, 100, 100, 0.5);
-        }
-
-        .btn-santa:hover, .btn-santa:active {
-            background: linear-gradient(135deg, rgba(255, 100, 100, 0.5), rgba(200, 50, 50, 0.4));
-        }
-
-        .btn-candy {
-            bottom: 25%;
-            left: -5%;
-            background: linear-gradient(135deg, rgba(255, 150, 200, 0.3), rgba(255, 100, 180, 0.2));
-            border-color: rgba(255, 150, 200, 0.5);
-        }
-
-        .btn-candy:hover, .btn-candy:active {
-            background: linear-gradient(135deg, rgba(255, 150, 200, 0.5), rgba(255, 100, 180, 0.4));
-        }
-
-        /* === ПУЛЬСАЦИЯ КНОПОК === */
+        /* Пульсация */
         .game-btn::before {
             content: '';
             position: absolute;
@@ -262,36 +191,75 @@
             height: 100%;
             border-radius: 50%;
             border: 2px solid rgba(255,255,255,0.3);
-            animation: pulse 2s ease-out infinite;
+            animation: pulse 2.5s ease-out infinite;
         }
 
         @keyframes pulse {
             0% { transform: scale(1); opacity: 0.5; }
-            100% { transform: scale(1.4); opacity: 0; }
+            100% { transform: scale(1.5); opacity: 0; }
         }
 
-        /* === НИЖНЯЯ ПАНЕЛЬ === */
-        .bottom-bar {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            text-align: center;
+        /* === ЦВЕТА КНОПОК === */
+        .btn-rabbit {
+            background: linear-gradient(135deg, rgba(255, 150, 150, 0.35), rgba(255, 100, 100, 0.2));
+            border-color: rgba(255, 150, 150, 0.5);
+        }
+        .btn-rabbit:hover { background: linear-gradient(135deg, rgba(255, 150, 150, 0.55), rgba(255, 100, 100, 0.4)); }
+
+        .btn-snow {
+            background: linear-gradient(135deg, rgba(150, 200, 255, 0.35), rgba(100, 150, 255, 0.2));
+            border-color: rgba(150, 200, 255, 0.5);
+        }
+        .btn-snow:hover { background: linear-gradient(135deg, rgba(150, 200, 255, 0.55), rgba(100, 150, 255, 0.4)); }
+
+        .btn-gift {
+            background: linear-gradient(135deg, rgba(255, 200, 100, 0.35), rgba(255, 150, 50, 0.2));
+            border-color: rgba(255, 200, 100, 0.5);
+        }
+        .btn-gift:hover { background: linear-gradient(135deg, rgba(255, 200, 100, 0.55), rgba(255, 150, 50, 0.4)); }
+
+        .btn-tree {
+            background: linear-gradient(135deg, rgba(100, 255, 150, 0.35), rgba(50, 200, 100, 0.2));
+            border-color: rgba(100, 255, 150, 0.5);
+        }
+        .btn-tree:hover { background: linear-gradient(135deg, rgba(100, 255, 150, 0.55), rgba(50, 200, 100, 0.4)); }
+
+        .btn-santa {
+            background: linear-gradient(135deg, rgba(255, 100, 100, 0.35), rgba(200, 50, 50, 0.2));
+            border-color: rgba(255, 100, 100, 0.5);
+        }
+        .btn-santa:hover { background: linear-gradient(135deg, rgba(255, 100, 100, 0.55), rgba(200, 50, 50, 0.4)); }
+
+        .btn-candy {
+            background: linear-gradient(135deg, rgba(255, 150, 200, 0.35), rgba(255, 100, 180, 0.2));
+            border-color: rgba(255, 150, 200, 0.5);
+        }
+        .btn-candy:hover { background: linear-gradient(135deg, rgba(255, 150, 200, 0.55), rgba(255, 100, 180, 0.4)); }
+
+        /* === АНИМАЦИЯ ПОЯВЛЕНИЯ КНОПОК === */
+        .side-column .game-btn:nth-child(1) { animation: slideInLeft 0.5s ease-out 0.1s both; }
+        .side-column .game-btn:nth-child(2) { animation: slideInLeft 0.5s ease-out 0.25s both; }
+        .side-column .game-btn:nth-child(3) { animation: slideInLeft 0.5s ease-out 0.4s both; }
+
+        .right-column .game-btn:nth-child(1) { animation: slideInRight 0.5s ease-out 0.1s both; }
+        .right-column .game-btn:nth-child(2) { animation: slideInRight 0.5s ease-out 0.25s both; }
+        .right-column .game-btn:nth-child(3) { animation: slideInRight 0.5s ease-out 0.4s both; }
+
+        @keyframes slideInLeft {
+            0% { opacity: 0; transform: translateX(-40px) scale(0.5); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
         }
 
-        .bottom-bar p {
-            color: rgba(255,255,255,0.5);
-            font-size: 12px;
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(40px) scale(0.5); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
         }
 
-        /* === ГИРЛЯНДА СВЕРХУ === */
+        /* === ГИРЛЯНДА === */
         .garland {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 30px;
+            top: 0; left: 0;
+            width: 100%; height: 28px;
             z-index: 20;
             display: flex;
             justify-content: center;
@@ -299,15 +267,12 @@
         }
 
         .garland-light {
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            margin: 10px 8px 0;
+            margin: 10px 7px 0;
             animation: garlandBlink 1.5s ease-in-out infinite alternate;
         }
-
-        .garland-light:nth-child(odd) { animation-delay: 0s; }
-        .garland-light:nth-child(even) { animation-delay: 0.75s; }
 
         .garland-light:nth-child(4n+1) { background: #ff4444; box-shadow: 0 0 10px #ff4444; }
         .garland-light:nth-child(4n+2) { background: #44ff44; box-shadow: 0 0 10px #44ff44; }
@@ -319,59 +284,48 @@
             100% { opacity: 1; transform: scale(1.2); }
         }
 
-        /* === АДАПТИВНОСТЬ === */
-        @media (max-height: 600px) {
-            .game-container {
-                width: 280px;
-                height: 280px;
-            }
-            .tree-svg {
-                width: 130px;
-                height: 170px;
-            }
-            .game-btn {
-                width: 65px;
-                height: 65px;
-            }
-            .game-btn .icon {
-                font-size: 26px;
-            }
-            .game-btn .label {
-                font-size: 8px;
-            }
-            .title h1 {
-                font-size: 22px;
-            }
+        /* === НИЖНЯЯ ПАНЕЛЬ === */
+        .bottom-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
         }
 
-        @media (min-width: 500px) {
-            .game-container {
-                width: 380px;
-                height: 380px;
-            }
-            .tree-svg {
-                width: 180px;
-                height: 230px;
-            }
-            .game-btn {
-                width: 90px;
-                height: 90px;
-            }
-            .game-btn .icon {
-                font-size: 36px;
-            }
-            .game-btn .label {
-                font-size: 10px;
-            }
+        .bottom-bar p {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+        }
+
+        /* === АДАПТИВНОСТЬ === */
+        @media (max-height: 580px) {
+            .title h1 { font-size: 20px; }
+            .tree-svg { width: 110px; height: 150px; }
+            .game-btn { width: 60px; height: 60px; }
+            .game-btn .icon { font-size: 24px; }
+            .game-btn .label { font-size: 7px; }
+            .side-column { gap: 8px; }
+            .main-layout { gap: 4px; }
+        }
+
+        @media (min-width: 450px) {
+            .tree-svg { width: 160px; height: 210px; }
+            .game-btn { width: 80px; height: 80px; }
+            .game-btn .icon { font-size: 32px; }
+            .game-btn .label { font-size: 9px; }
+            .side-column { gap: 16px; }
+            .main-layout { gap: 10px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Гирлянда сверху -->
+    <!-- Гирлянда -->
     <div class="garland" id="garland"></div>
 
-    <!-- Звёзды на фоне -->
+    <!-- Звёзды -->
     <div class="stars" id="stars"></div>
 
     <!-- Снежинки -->
@@ -383,111 +337,85 @@
         <p>Выбери игру и играй!</p>
     </div>
 
-    <!-- Контейнер с ёлкой и кнопками -->
-    <div class="game-container">
+    <!-- Главный layout: 3 колонки -->
+    <div class="main-layout">
 
-        <!-- Ёлочка SVG -->
-        <div class="tree-wrapper">
-            <svg class="tree-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
-                <!-- Звезда -->
-                <polygon points="100,5 108,25 130,25 112,38 118,58 100,46 82,58 88,38 70,25 92,25" fill="#FFD700" stroke="#FFA500" stroke-width="1.5">
-                    <animate attributeName="opacity" values="0.8;1;0.8" dur="1.5s" repeatCount="indefinite"/>
-                </polygon>
-
-                <!-- Ярусы ёлки -->
-                <polygon points="100,30 40,110 160,110" fill="#2d8a4e" stroke="#1a6b35" stroke-width="2"/>
-                <polygon points="100,70 25,160 175,160" fill="#258045" stroke="#1a6b35" stroke-width="2"/>
-                <polygon points="100,110 10,210 190,210" fill="#1e7040" stroke="#1a6b35" stroke-width="2"/>
-
-                <!-- Снег на ёлке -->
-                <ellipse cx="70" cy="95" rx="15" ry="5" fill="white" opacity="0.8"/>
-                <ellipse cx="130" cy="100" rx="12" ry="4" fill="white" opacity="0.7"/>
-                <ellipse cx="55" cy="145" rx="18" ry="5" fill="white" opacity="0.8"/>
-                <ellipse cx="145" cy="150" rx="14" ry="4" fill="white" opacity="0.7"/>
-                <ellipse cx="40" cy="195" rx="20" ry="6" fill="white" opacity="0.8"/>
-                <ellipse cx="160" cy="200" rx="16" ry="5" fill="white" opacity="0.7"/>
-
-                <!-- Огоньки -->
-                <circle cx="80" cy="80" r="5" fill="#ff4444">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="120" cy="90" r="5" fill="#44aaff">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.3s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="60" cy="130" r="6" fill="#ffdd44">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="0.8s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="140" cy="135" r="6" fill="#ff4444">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.1s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="100" cy="120" r="5" fill="#44ff44">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="45" cy="180" r="6" fill="#44aaff">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="0.9s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="155" cy="185" r="6" fill="#ffdd44">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="100" cy="170" r="6" fill="#ff4444">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="70" cy="200" r="5" fill="#44ff44">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/>
-                </circle>
-                <circle cx="130" cy="200" r="5" fill="#44aaff">
-                    <animate attributeName="opacity" values="0.5;1;0.5" dur="0.7s" repeatCount="indefinite"/>
-                </circle>
-
-                <!-- Ствол -->
-                <rect x="85" y="210" width="30" height="30" rx="3" fill="#8B4513"/>
-
-                <!-- Лицо на ёлке -->
-                <circle cx="85" cy="155" r="8" fill="#222"/>
-                <circle cx="115" cy="155" r="8" fill="#222"/>
-                <circle cx="83" cy="152" r="3" fill="white"/>
-                <circle cx="113" cy="152" r="3" fill="white"/>
-                <path d="M 90 170 Q 100 180 110 170" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <ellipse cx="75" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
-                <ellipse cx="125" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
-            </svg>
+        <!-- ЛЕВАЯ колонка: 3 кнопки -->
+        <div class="side-column left-column">
+            <a href="rabbit.html" class="game-btn btn-rabbit" onclick="navigateTo('rabbit.html')">
+                <span class="icon">🐰</span>
+                <span class="label">Лови<br>зайку!</span>
+            </a>
+            <div class="game-btn btn-snow" onclick="showComingSoon('Снежки')">
+                <span class="icon">❄️</span>
+                <span class="label">Снежки</span>
+            </div>
+            <div class="game-btn btn-gift" onclick="showComingSoon('Подарки')">
+                <span class="icon">🎁</span>
+                <span class="label">Подарки</span>
+            </div>
         </div>
 
-        <!-- Кнопка: Лови зайку! -->
-        <a href="rabbit.html" class="game-btn btn-rabbit" onclick="navigateTo('rabbit.html')">
-            <span class="icon">🐰</span>
-            <span class="label">Лови<br>зайку!</span>
-        </a>
-
-        <!-- Кнопка: Ёлочка, гори! -->
-        <a href="tree.html" class="game-btn btn-tree" onclick="navigateTo('tree.html')">
-            <span class="icon">🎄</span>
-            <span class="label">Ёлочка,<br>гори!</span>
-        </a>
-
-        <!-- Кнопка: Снежки (заглушка) -->
-        <div class="game-btn btn-snow" onclick="showComingSoon('Снежки')">
-            <span class="icon">❄️</span>
-            <span class="label">Снежки</span>
+        <!-- ЦЕНТР: Ёлочка -->
+        <div class="center-column">
+            <div class="tree-wrapper">
+                <svg class="tree-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Звезда -->
+                    <polygon points="100,5 108,25 130,25 112,38 118,58 100,46 82,58 88,38 70,25 92,25" fill="#FFD700" stroke="#FFA500" stroke-width="1.5">
+                        <animate attributeName="opacity" values="0.8;1;0.8" dur="1.5s" repeatCount="indefinite"/>
+                    </polygon>
+                    <!-- Ярусы -->
+                    <polygon points="100,30 40,110 160,110" fill="#2d8a4e" stroke="#1a6b35" stroke-width="2"/>
+                    <polygon points="100,70 25,160 175,160" fill="#258045" stroke="#1a6b35" stroke-width="2"/>
+                    <polygon points="100,110 10,210 190,210" fill="#1e7040" stroke="#1a6b35" stroke-width="2"/>
+                    <!-- Снег -->
+                    <ellipse cx="70" cy="95" rx="15" ry="5" fill="white" opacity="0.8"/>
+                    <ellipse cx="130" cy="100" rx="12" ry="4" fill="white" opacity="0.7"/>
+                    <ellipse cx="55" cy="145" rx="18" ry="5" fill="white" opacity="0.8"/>
+                    <ellipse cx="145" cy="150" rx="14" ry="4" fill="white" opacity="0.7"/>
+                    <ellipse cx="40" cy="195" rx="20" ry="6" fill="white" opacity="0.8"/>
+                    <ellipse cx="160" cy="200" rx="16" ry="5" fill="white" opacity="0.7"/>
+                    <!-- Огоньки -->
+                    <circle cx="80" cy="80" r="5" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/></circle>
+                    <circle cx="120" cy="90" r="5" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.3s" repeatCount="indefinite"/></circle>
+                    <circle cx="60" cy="130" r="6" fill="#ffdd44"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.8s" repeatCount="indefinite"/></circle>
+                    <circle cx="140" cy="135" r="6" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.1s" repeatCount="indefinite"/></circle>
+                    <circle cx="100" cy="120" r="5" fill="#44ff44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/></circle>
+                    <circle cx="45" cy="180" r="6" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.9s" repeatCount="indefinite"/></circle>
+                    <circle cx="155" cy="185" r="6" fill="#ffdd44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/></circle>
+                    <circle cx="100" cy="170" r="6" fill="#ff4444"><animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/></circle>
+                    <circle cx="70" cy="200" r="5" fill="#44ff44"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/></circle>
+                    <circle cx="130" cy="200" r="5" fill="#44aaff"><animate attributeName="opacity" values="0.5;1;0.5" dur="0.7s" repeatCount="indefinite"/></circle>
+                    <!-- Ствол -->
+                    <rect x="85" y="210" width="30" height="30" rx="3" fill="#8B4513"/>
+                    <!-- Лицо -->
+                    <circle cx="85" cy="155" r="8" fill="#222"/>
+                    <circle cx="115" cy="155" r="8" fill="#222"/>
+                    <circle cx="83" cy="152" r="3" fill="white"/>
+                    <circle cx="113" cy="152" r="3" fill="white"/>
+                    <path d="M 90 170 Q 100 180 110 170" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="75" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
+                    <ellipse cx="125" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
+                </svg>
+            </div>
         </div>
 
-        <!-- Кнопка: Подарки (заглушка) -->
-        <div class="game-btn btn-gift" onclick="showComingSoon('Подарки')">
-            <span class="icon">🎁</span>
-            <span class="label">Подарки</span>
+        <!-- ПРАВАЯ колонка: 3 кнопки -->
+        <div class="side-column right-column">
+            <a href="tree.html" class="game-btn btn-tree" onclick="navigateTo('tree.html')">
+                <span class="icon">🎄</span>
+                <span class="label">Ёлочка,<br>гори!</span>
+            </a>
+            <div class="game-btn btn-santa" onclick="showComingSoon('Дед Мороз')">
+                <span class="icon">🎅</span>
+                <span class="label">Дед<br>Мороз</span>
+            </div>
+            <div class="game-btn btn-candy" onclick="showComingSoon('Конфеты')">
+                <span class="icon">🍬</span>
+                <span class="label">Конфеты</span>
+            </div>
         </div>
 
-        <!-- Кнопка: Дед Мороз (заглушка) -->
-        <div class="game-btn btn-santa" onclick="showComingSoon('Дед Мороз')">
-            <span class="icon">🎅</span>
-            <span class="label">Дед<br>Мороз</span>
-        </div>
-
-        <!-- Кнопка: Конфеты (заглушка) -->
-        <div class="game-btn btn-candy" onclick="showComingSoon('Конфеты')">
-            <span class="icon">🍬</span>
-            <span class="label">Конфеты</span>
-        </div>
     </div>
 
     <!-- Нижняя панель -->
@@ -496,18 +424,16 @@
     </div>
 
     <script>
-        // === Генерация снежинок ===
+        // === Снежинки ===
         function createSnowflakes() {
             const container = document.getElementById('snowflakes');
             const flakes = ['❄', '❅', '❆', '•', '◦'];
-            const count = 40;
-
-            for (let i = 0; i < count; i++) {
+            for (let i = 0; i < 35; i++) {
                 const flake = document.createElement('div');
                 flake.className = 'snowflake';
                 flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
                 flake.style.left = Math.random() * 100 + '%';
-                flake.style.fontSize = (Math.random() * 15 + 8) + 'px';
+                flake.style.fontSize = (Math.random() * 14 + 8) + 'px';
                 flake.style.opacity = Math.random() * 0.6 + 0.2;
                 flake.style.animationDuration = (Math.random() * 5 + 4) + 's';
                 flake.style.animationDelay = (Math.random() * 5) + 's';
@@ -515,12 +441,10 @@
             }
         }
 
-        // === Генерация звёзд ===
+        // === Звёзды ===
         function createStars() {
             const container = document.getElementById('stars');
-            const count = 60;
-
-            for (let i = 0; i < count; i++) {
+            for (let i = 0; i < 50; i++) {
                 const star = document.createElement('div');
                 star.className = 'star';
                 star.style.left = Math.random() * 100 + '%';
@@ -534,11 +458,11 @@
             }
         }
 
-        // === Генерация гирлянды ===
+        // === Гирлянда ===
         function createGarland() {
             const container = document.getElementById('garland');
-            const count = Math.floor(window.innerWidth / 25);
-
+            container.innerHTML = '';
+            const count = Math.floor(window.innerWidth / 22);
             for (let i = 0; i < count; i++) {
                 const light = document.createElement('div');
                 light.className = 'garland-light';
@@ -549,25 +473,22 @@
 
         // === Навигация ===
         function navigateTo(url) {
-            // Для Telegram WebApp
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
             }
             window.location.href = url;
         }
 
-        // === Заглушка для будущих игр ===
+        // === Заглушка ===
         function showComingSoon(gameName) {
             if (window.Telegram && window.Telegram.WebApp) {
                 window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
             }
 
-            // Создаём красивое уведомление
             const notification = document.createElement('div');
             notification.style.cssText = `
                 position: fixed;
-                top: 50%;
-                left: 50%;
+                top: 50%; left: 50%;
                 transform: translate(-50%, -50%) scale(0.8);
                 background: rgba(255,255,255,0.95);
                 color: #333;
@@ -585,12 +506,8 @@
 
             const style = document.createElement('style');
             style.textContent = `
-                @keyframes popIn {
-                    to { transform: translate(-50%, -50%) scale(1); }
-                }
-                @keyframes popOut {
-                    to { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-                }
+                @keyframes popIn { to { transform: translate(-50%, -50%) scale(1); } }
+                @keyframes popOut { to { transform: translate(-50%, -50%) scale(0.8); opacity: 0; } }
             `;
             document.head.appendChild(style);
             document.body.appendChild(notification);
@@ -601,13 +518,11 @@
             }, 2000);
         }
 
-        // === Инициализация Telegram WebApp ===
+        // === Telegram WebApp ===
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
             tg.ready();
             tg.expand();
-
-            // Устанавливаем цвет шапки
             tg.setHeaderColor('#1a1a4e');
             tg.setBackgroundColor('#1a1a4e');
         }
@@ -616,12 +531,7 @@
         createSnowflakes();
         createStars();
         createGarland();
-
-        // Пересоздаём гирлянду при ресайзе
-        window.addEventListener('resize', () => {
-            document.getElementById('garland').innerHTML = '';
-            createGarland();
-        });
+        window.addEventListener('resize', createGarland);
     </script>
 </body>
 </html>
