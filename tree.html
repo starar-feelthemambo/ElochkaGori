@@ -208,11 +208,11 @@
 
         .spark {
             position: absolute;
-            width: 12px;
-            height: 12px;
-            background: #FFD700;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle, #FFFFFF, #FFD700);
             border-radius: 50%;
-            box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500;
+            box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500, 0 0 45px #FFD700;
             opacity: 0;
             z-index: 20;
             pointer-events: none;
@@ -389,45 +389,44 @@
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
             
-            <!-- ИСПРАВЛЕНО: Ствол рисуется ПЕРВЫМ (позади всего) -->
+            <!-- Ствол (позади всего) -->
             <rect x="135" y="310" width="50" height="60" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
 
-            <!-- Ярусы ёлки (поверх ствола) -->
+            <!-- Ярусы ёлки -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- ИСПРАВЛЕНО: Мишура вместо провода -->
+            <!-- ИСПРАВЛЕНО: Мишура каскадом (зигзагом), без розовой спирали -->
             <g id="tinsel-group">
-                <!-- Мишура на верхнем ярусе -->
-                <path d="M 90,100 Q 120,90 150,105 Q 180,120 210,100" 
-                      stroke="#FFD700" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
-                <path d="M 90,100 Q 120,90 150,105 Q 180,120 210,100" 
-                      stroke="#FFF8DC" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
-                
-                <!-- Мишура на среднем ярусе -->
-                <path d="M 70,160 Q 110,145 150,165 Q 190,185 230,160" 
-                      stroke="#C0C0C0" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
-                <path d="M 70,160 Q 110,145 150,165 Q 190,185 230,160" 
-                      stroke="#FFFFFF" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
-                
-                <!-- Мишура на нижнем ярусе -->
-                <path d="M 50,240 Q 100,220 150,245 Q 200,270 260,240" 
-                      stroke="#FFD700" stroke-width="4" fill="none" opacity="0.8" stroke-linecap="round"/>
-                <path d="M 50,240 Q 100,220 150,245 Q 200,270 260,240" 
-                      stroke="#FFF8DC" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>
-                
-                <!-- Вертикальная мишура (спираль) -->
-                <path d="M 160,60 Q 130,90 160,120 Q 190,150 160,180 Q 130,210 160,240 Q 190,270 160,300" 
-                      stroke="#FF69B4" stroke-width="3" fill="none" opacity="0.7" stroke-linecap="round"/>
-                <path d="M 160,60 Q 130,90 160,120 Q 190,150 160,180 Q 130,210 160,240 Q 190,270 160,300" 
-                      stroke="#FFB6C1" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+                <!-- Нижний ярус: справа налево и чуть вниз (золотая) -->
+                <path d="M 205,220 Q 140,240 80,260" 
+                      stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 205,220 Q 140,240 80,260" 
+                      stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
+
+                <!-- Средний ярус: слева направо и чуть вниз (серебряная) -->
+                <path d="M 120,150 Q 175,170 235,190" 
+                      stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 120,150 Q 175,170 235,190" 
+                      stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
+
+                <!-- Верхний ярус: справа налево и чуть вниз (золотая) -->
+                <path d="M 190,100 Q 145,115 100,130" 
+                      stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 190,100 Q 145,115 100,130" 
+                      stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
             </g>
 
-            <!-- Огоньки (будут добавлены через JS) -->
+            <!-- Скрытый путь для искры: снизу вверх, зигзагом к звезде -->
+            <path id="spark-path" 
+                  d="M 205,220 Q 140,240 80,260 Q 90,205 120,150 Q 175,170 235,190 Q 225,145 190,100 Q 145,115 100,130 Q 125,80 160,45" 
+                  stroke="none" fill="none"/>
+
+            <!-- Огоньки -->
             <g id="lights-group"></g>
 
-            <!-- Лицо ёлочки (поверх ярусов) -->
+            <!-- Лицо ёлочки -->
             <circle cx="145" cy="240" r="12" fill="#222"/>
             <circle cx="175" cy="240" r="12" fill="#222"/>
             <circle cx="142" cy="236" r="4" fill="white"/>
@@ -459,24 +458,14 @@
 
     <script>
         const rainbowColors = {
-            red: '#FF4444',
-            orange: '#FF8C00',
-            yellow: '#FFD700',
-            green: '#44FF44',
-            cyan: '#00BFFF',
-            blue: '#4444FF',
-            purple: '#9B30FF'
+            red: '#FF4444', orange: '#FF8C00', yellow: '#FFD700',
+            green: '#44FF44', cyan: '#00BFFF', blue: '#4444FF', purple: '#9B30FF'
         };
 
         const colorNames = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
         const colorLabels = {
-            red: 'Красный',
-            orange: 'Оранжевый',
-            yellow: 'Жёлтый',
-            green: 'Зелёный',
-            cyan: 'Голубой',
-            blue: 'Синий',
-            purple: 'Фиолетовый'
+            red: 'Красный', orange: 'Оранжевый', yellow: 'Жёлтый',
+            green: 'Зелёный', cyan: 'Голубой', blue: 'Синий', purple: 'Фиолетовый'
         };
 
         const colorFrequencies = {
@@ -572,7 +561,6 @@
             el.classList.remove('show');
             void el.offsetWidth;
             el.classList.add('show');
-            
             clearTimeout(subtitleTimeout);
             subtitleTimeout = setTimeout(() => {
                 el.classList.remove('show');
@@ -583,19 +571,15 @@
             let r1 = Math.random();
             let r2 = Math.random();
             if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
-            
             const center = {
                 x: (p1.x + p2.x + p3.x) / 3,
                 y: (p1.y + p2.y + p3.y) / 3
             };
-            
             let x = p1.x + r1 * (p2.x - p1.x) + r2 * (p3.x - p1.x);
             let y = p1.y + r1 * (p2.y - p1.y) + r2 * (p3.y - p1.y);
-            
             const t = 1 - margin;
             x = center.x + (x - center.x) * t;
             y = center.y + (y - center.y) * t;
-            
             return { x, y };
         }
 
@@ -611,7 +595,6 @@
             const positions = [];
             const minDist = 55;
             const margin = 0.25;
-            
             treeLayers.forEach(layer => {
                 let placed = 0;
                 let attempts = 0;
@@ -626,7 +609,6 @@
                     attempts++;
                 }
             });
-            
             return positions;
         }
 
@@ -634,20 +616,19 @@
             const group = document.getElementById('lights-group');
             group.innerHTML = '';
             bulbPositions = generateBulbPositions();
-            
             const shuffledColors = [...colorNames].sort(() => Math.random() - 0.5);
-            
+
             bulbPositions.forEach((pos, i) => {
                 const colorKey = shuffledColors[i];
                 const colorHex = rainbowColors[colorKey];
                 const colorName = colorLabels[colorKey];
-                
+
                 const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 g.setAttribute('class', 'light-bulb');
                 g.setAttribute('data-color', colorKey);
                 g.setAttribute('data-name', colorName);
                 g.setAttribute('onclick', 'lightUp(this)');
-                
+
                 const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 glow.setAttribute('class', 'bulb-glow');
                 glow.setAttribute('cx', pos.x);
@@ -656,7 +637,7 @@
                 glow.setAttribute('fill', colorHex);
                 glow.setAttribute('opacity', '0');
                 glow.style.filter = 'blur(8px)';
-                
+
                 const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 outer.setAttribute('cx', pos.x);
                 outer.setAttribute('cy', pos.y);
@@ -664,13 +645,13 @@
                 outer.setAttribute('fill', '#333');
                 outer.setAttribute('stroke', '#222');
                 outer.setAttribute('stroke-width', '2');
-                
+
                 const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 inner.setAttribute('cx', pos.x);
                 inner.setAttribute('cy', pos.y);
                 inner.setAttribute('r', '12');
                 inner.setAttribute('fill', '#555');
-                
+
                 g.appendChild(glow);
                 g.appendChild(outer);
                 g.appendChild(inner);
@@ -680,7 +661,6 @@
 
         function lightUp(element) {
             if (isComplete) return;
-
             initAudio();
 
             const color = element.getAttribute('data-color');
@@ -704,7 +684,6 @@
             circles[1].style.filter = `drop-shadow(0 0 8px ${rgbColor})`;
 
             element.classList.add('lit');
-
             if (navigator.vibrate) navigator.vibrate(30);
 
             litCount++;
@@ -727,37 +706,42 @@
             showSubtitle('🎉 Ура! 🎉', '#FFD700');
 
             runSpark();
-            setTimeout(() => launchConfetti(), 800);
+            setTimeout(() => launchConfetti(), 2600);
 
             setTimeout(() => {
                 document.getElementById('victory-screen').classList.add('show');
-            }, 2500);
+            }, 4000);
         }
 
-        // Искра теперь бежит по мишуре (первая горизонтальная линия)
+        // ИСПРАВЛЕНО: Искра бежит по всей мишуре снизу вверх к звезде
         function runSpark() {
             const spark = document.getElementById('spark');
-            const tinselPath = document.querySelector('#tinsel-group path'); // Первая линия мишуры
-            const pathLength = tinselPath.getTotalLength();
+            const sparkPath = document.getElementById('spark-path');
+            const pathLength = sparkPath.getTotalLength();
             const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
 
             spark.classList.add('active');
             let startTime = null;
-            const duration = 2000;
+            const duration = 2400;
 
             function animate(timestamp) {
                 if (!startTime) startTime = timestamp;
                 const progress = (timestamp - startTime) / duration;
 
                 if (progress < 1) {
-                    const point = tinselPath.getPointAtLength(progress * pathLength);
+                    const point = sparkPath.getPointAtLength(progress * pathLength);
                     const scaleX = svgRect.width / 320;
                     const scaleY = svgRect.height / 400;
-                    spark.style.left = (point.x * scaleX) + 'px';
-                    spark.style.top = (point.y * scaleY) + 'px';
+                    spark.style.left = (point.x * scaleX - 7) + 'px';
+                    spark.style.top = (point.y * scaleY - 7) + 'px';
+
+                    // Мерцание искры
+                    spark.style.opacity = 0.7 + Math.random() * 0.3;
+
                     requestAnimationFrame(animate);
                 } else {
                     spark.classList.remove('active');
+                    spark.style.opacity = 0;
                 }
             }
 
