@@ -389,44 +389,35 @@
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
             
-            <!-- Ствол (позади всего) -->
             <rect x="135" y="310" width="50" height="60" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
 
-            <!-- Ярусы ёлки -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- ИСПРАВЛЕНО: Мишура каскадом (зигзагом), без розовой спирали -->
             <g id="tinsel-group">
-                <!-- Нижний ярус: справа налево и чуть вниз (золотая) -->
                 <path d="M 205,220 Q 140,240 80,260" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
                 <path d="M 205,220 Q 140,240 80,260" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <!-- Средний ярус: слева направо и чуть вниз (серебряная) -->
                 <path d="M 120,150 Q 175,170 235,190" 
                       stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
                 <path d="M 120,150 Q 175,170 235,190" 
                       stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <!-- Верхний ярус: справа налево и чуть вниз (золотая) -->
                 <path d="M 190,100 Q 145,115 100,130" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
                 <path d="M 190,100 Q 145,115 100,130" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
             </g>
 
-            <!-- Скрытый путь для искры: снизу вверх, зигзагом к звезде -->
             <path id="spark-path" 
                   d="M 205,220 Q 140,240 80,260 Q 90,205 120,150 Q 175,170 235,190 Q 225,145 190,100 Q 145,115 100,130 Q 125,80 160,45" 
                   stroke="none" fill="none"/>
 
-            <!-- Огоньки -->
             <g id="lights-group"></g>
 
-            <!-- Лицо ёлочки -->
             <circle cx="145" cy="240" r="12" fill="#222"/>
             <circle cx="175" cy="240" r="12" fill="#222"/>
             <circle cx="142" cy="236" r="4" fill="white"/>
@@ -435,7 +426,6 @@
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
 
-            <!-- Звезда (поверх всего) -->
             <g class="star-top" id="star-top">
                 <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
                          fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
@@ -486,9 +476,12 @@
         let audioContext = null;
         let voices = [];
         let bulbPositions = [];
+        let speechQueue = [];
+        let isSpeaking = false;
 
         document.getElementById('total-count').textContent = totalLights;
 
+        // === НАДЁЖНАЯ ОЗВУЧКА ===
         function initAudio() {
             if (!audioContext) {
                 try {
@@ -503,14 +496,67 @@
         function loadVoices() {
             if ('speechSynthesis' in window) {
                 voices = window.speechSynthesis.getVoices();
+                console.log('Загружено голосов:', voices.length);
+                console.log('Русские голоса:', voices.filter(v => v.lang.startsWith('ru')));
             }
         }
 
         if ('speechSynthesis' in window) {
             loadVoices();
             window.speechSynthesis.onvoiceschanged = loadVoices;
-            setTimeout(loadVoices, 1000);
+            setTimeout(loadVoices, 500);
+            setTimeout(loadVoices, 1500);
             setTimeout(loadVoices, 3000);
+        }
+
+        // Очередь для озвучки (чтобы не прерывать)
+        function speakColor(text) {
+            if (!soundEnabled) return;
+            
+            speechQueue.push(text);
+            processSpeechQueue();
+        }
+
+        function processSpeechQueue() {
+            if (isSpeaking || speechQueue.length === 0) return;
+            if (!('speechSynthesis' in window)) return;
+
+            isSpeaking = true;
+            const text = speechQueue.shift();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.2;
+            utterance.volume = 1;
+
+            // Ищем русский голос
+            const russianVoice = voices.find(v => 
+                v.lang.startsWith('ru') || v.lang.includes('RU')
+            );
+            if (russianVoice) {
+                utterance.voice = russianVoice;
+                console.log('Используем голос:', russianVoice.name);
+            }
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                processSpeechQueue(); // Обрабатываем следующий в очереди
+            };
+
+            utterance.onerror = (e) => {
+                console.log('Ошибка озвучки:', e);
+                isSpeaking = false;
+                processSpeechQueue();
+            };
+
+            try {
+                window.speechSynthesis.speak(utterance);
+                console.log('Говорим:', text);
+            } catch (e) {
+                console.log('Ошибка speak:', e);
+                isSpeaking = false;
+            }
         }
 
         function playTone(frequency, duration = 0.35) {
@@ -534,23 +580,6 @@
             [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
                 setTimeout(() => playTone(freq, 0.4), i * 200);
             });
-        }
-
-        function speakColor(text) {
-            if (!soundEnabled) return;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = 'ru-RU';
-                u.rate = 0.85;
-                u.pitch = 1.3;
-                u.volume = 1;
-                const rv = voices.find(v => v.lang.startsWith('ru'));
-                if (rv) u.voice = rv;
-                setTimeout(() => {
-                    try { window.speechSynthesis.speak(u); } catch(e) {}
-                }, 50);
-            }
         }
 
         let subtitleTimeout = null;
@@ -670,7 +699,7 @@
             const isAlreadyLit = element.classList.contains('lit');
 
             playTone(frequency, 0.4);
-            speakColor(colorName);
+            speakColor(colorName); // Озвучка через очередь
             showSubtitle(colorName, rgbColor);
 
             if (isAlreadyLit) {
@@ -702,7 +731,7 @@
             star.querySelector('polygon').setAttribute('opacity', '1');
 
             playVictoryMelody();
-            setTimeout(() => speakColor('Ура! Ёлочка горит!'), 500);
+            speakColor('Ура! Ёлочка горит!');
             showSubtitle('🎉 Ура! 🎉', '#FFD700');
 
             runSpark();
@@ -713,7 +742,6 @@
             }, 4000);
         }
 
-        // ИСПРАВЛЕНО: Искра бежит по всей мишуре снизу вверх к звезде
         function runSpark() {
             const spark = document.getElementById('spark');
             const sparkPath = document.getElementById('spark-path');
@@ -734,10 +762,7 @@
                     const scaleY = svgRect.height / 400;
                     spark.style.left = (point.x * scaleX - 7) + 'px';
                     spark.style.top = (point.y * scaleY - 7) + 'px';
-
-                    // Мерцание искры
                     spark.style.opacity = 0.7 + Math.random() * 0.3;
-
                     requestAnimationFrame(animate);
                 } else {
                     spark.classList.remove('active');
@@ -799,10 +824,8 @@
             renderBulbs();
 
             initAudio();
-            setTimeout(() => {
-                speakColor('Давай ещё раз!');
-                showSubtitle('Давай ещё раз!', '#FFD700');
-            }, 300);
+            speakColor('Давай ещё раз!');
+            showSubtitle('Давай ещё раз!', '#FFD700');
 
             if (navigator.vibrate) navigator.vibrate(50);
         }
