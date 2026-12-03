@@ -395,25 +395,30 @@
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
+            <!-- ИСПРАВЛЕНО: Мишура в новом направлении -->
             <g id="tinsel-group">
-                <path d="M 205,220 Q 140,240 80,260" 
+                <!-- Нижний ярус: СЛЕВА НАПРАВО -->
+                <path d="M 80,260 Q 140,240 205,220" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 205,220 Q 140,240 80,260" 
+                <path d="M 80,260 Q 140,240 205,220" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <path d="M 120,150 Q 175,170 235,190" 
+                <!-- Средний ярус: СПРАВА НАЛЕВО -->
+                <path d="M 235,190 Q 175,170 120,150" 
                       stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 120,150 Q 175,170 235,190" 
+                <path d="M 235,190 Q 175,170 120,150" 
                       stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <path d="M 190,100 Q 145,115 100,130" 
+                <!-- Верхний ярус: СЛЕВА НАПРАВО -->
+                <path d="M 100,130 Q 145,115 190,100" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 190,100 Q 145,115 100,130" 
+                <path d="M 100,130 Q 145,115 190,100" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
             </g>
 
+            <!-- ИСПРАВЛЕНО: Путь искры точно повторяет мишуру -->
             <path id="spark-path" 
-                  d="M 205,220 Q 140,240 80,260 Q 90,205 120,150 Q 175,170 235,190 Q 225,145 190,100 Q 145,115 100,130 Q 125,80 160,45" 
+                  d="M 80,260 Q 140,240 205,220 Q 220,205 235,190 Q 175,170 120,150 Q 110,140 100,130 Q 145,115 190,100 Q 175,70 160,45" 
                   stroke="none" fill="none"/>
 
             <g id="lights-group"></g>
@@ -481,7 +486,6 @@
 
         document.getElementById('total-count').textContent = totalLights;
 
-        // === НАДЁЖНАЯ ОЗВУЧКА ===
         function initAudio() {
             if (!audioContext) {
                 try {
@@ -496,8 +500,6 @@
         function loadVoices() {
             if ('speechSynthesis' in window) {
                 voices = window.speechSynthesis.getVoices();
-                console.log('Загружено голосов:', voices.length);
-                console.log('Русские голоса:', voices.filter(v => v.lang.startsWith('ru')));
             }
         }
 
@@ -509,10 +511,8 @@
             setTimeout(loadVoices, 3000);
         }
 
-        // Очередь для озвучки (чтобы не прерывать)
         function speakColor(text) {
             if (!soundEnabled) return;
-            
             speechQueue.push(text);
             processSpeechQueue();
         }
@@ -530,18 +530,16 @@
             utterance.pitch = 1.2;
             utterance.volume = 1;
 
-            // Ищем русский голос
             const russianVoice = voices.find(v => 
                 v.lang.startsWith('ru') || v.lang.includes('RU')
             );
             if (russianVoice) {
                 utterance.voice = russianVoice;
-                console.log('Используем голос:', russianVoice.name);
             }
 
             utterance.onend = () => {
                 isSpeaking = false;
-                processSpeechQueue(); // Обрабатываем следующий в очереди
+                processSpeechQueue();
             };
 
             utterance.onerror = (e) => {
@@ -552,9 +550,7 @@
 
             try {
                 window.speechSynthesis.speak(utterance);
-                console.log('Говорим:', text);
             } catch (e) {
-                console.log('Ошибка speak:', e);
                 isSpeaking = false;
             }
         }
@@ -699,7 +695,7 @@
             const isAlreadyLit = element.classList.contains('lit');
 
             playTone(frequency, 0.4);
-            speakColor(colorName); // Озвучка через очередь
+            speakColor(colorName);
             showSubtitle(colorName, rgbColor);
 
             if (isAlreadyLit) {
@@ -742,6 +738,7 @@
             }, 4000);
         }
 
+        // ИСПРАВЛЕНО: Искра идёт точно по мишуре
         function runSpark() {
             const spark = document.getElementById('spark');
             const sparkPath = document.getElementById('spark-path');
