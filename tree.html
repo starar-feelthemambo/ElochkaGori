@@ -66,83 +66,75 @@
             100% { opacity: 1; transform: scale(1.5); }
         }
 
+        /* === ВЕРХНЯЯ ПАНЕЛЬ: компактная === */
         .top-bar {
             position: fixed;
-            top: 15px;
+            top: 8px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 12px;
+            gap: 8px;
             z-index: 100;
             align-items: center;
         }
 
         .back-btn {
-            padding: 10px 18px;
+            padding: 8px 14px;
             background: rgba(255,255,255,0.2);
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255,255,255,0.3);
             border-radius: 25px;
             color: white;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             white-space: nowrap;
         }
 
-        .back-btn:hover {
-            background: rgba(255,255,255,0.3);
-            transform: scale(1.05);
-        }
-
+        .back-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
         .back-btn:active { transform: scale(0.95); }
 
         .sound-toggle {
-            width: 44px;
-            height: 44px;
+            width: 40px; height: 40px;
             background: rgba(255,255,255,0.2);
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255,255,255,0.3);
             border-radius: 50%;
             color: white;
-            font-size: 22px;
+            font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s ease;
         }
-
-        .sound-toggle:hover {
-            background: rgba(255,255,255,0.3);
-            transform: scale(1.1);
-        }
-
+        .sound-toggle:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
         .sound-toggle.muted { opacity: 0.5; }
 
+        /* === ЗАГОЛОВОК ПЕРЕНЕСЁН ВЫШЕ === */
         .title {
             position: relative;
             z-index: 10;
             text-align: center;
-            margin-bottom: 5px;
-            margin-top: 55px;
+            margin-bottom: 2px;
+            margin-top: 48px;
         }
 
         .title h1 {
-            font-size: 26px;
+            font-size: 22px;
             color: #fff;
             text-shadow: 0 0 20px rgba(255, 200, 50, 0.8);
             animation: titleGlow 2s ease-in-out infinite alternate;
         }
 
         .title p {
-            font-size: 15px;
+            font-size: 13px;
             color: rgba(255,255,255,0.8);
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         @keyframes titleGlow {
@@ -155,20 +147,21 @@
             z-index: 10;
             background: rgba(255,255,255,0.15);
             backdrop-filter: blur(10px);
-            padding: 6px 18px;
+            padding: 5px 16px;
             border-radius: 20px;
             color: white;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
             border: 1px solid rgba(255,255,255,0.2);
         }
 
+        /* === ЁЛКА УВЕЛИЧЕНА === */
         .tree-container {
             position: relative;
             z-index: 10;
-            width: 320px;
-            height: 400px;
+            width: 360px;
+            height: 460px;
         }
 
         .tree-svg {
@@ -208,8 +201,7 @@
 
         .spark {
             position: absolute;
-            width: 14px;
-            height: 14px;
+            width: 14px; height: 14px;
             background: radial-gradient(circle, #FFFFFF, #FFD700);
             border-radius: 50%;
             box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500, 0 0 45px #FFD700;
@@ -222,15 +214,12 @@
 
         .confetti {
             position: fixed;
-            width: 10px;
-            height: 10px;
+            width: 10px; height: 10px;
             opacity: 0;
             z-index: 100;
         }
 
-        .confetti.active {
-            animation: confettiFall 3s ease-out forwards;
-        }
+        .confetti.active { animation: confettiFall 3s ease-out forwards; }
 
         @keyframes confettiFall {
             0% { opacity: 1; transform: translateY(0) rotate(0deg); }
@@ -245,7 +234,6 @@
             z-index: 150;
             pointer-events: none;
             text-align: center;
-            min-width: 200px;
         }
 
         .subtitle-text {
@@ -254,15 +242,10 @@
             color: white;
             text-shadow: 0 0 25px currentColor, 0 0 50px currentColor, 0 4px 10px rgba(0,0,0,0.7);
             opacity: 0;
-            transition: opacity 0.3s ease;
             letter-spacing: 3px;
-            line-height: 1.1;
         }
 
-        .subtitle-text.show {
-            opacity: 1;
-            animation: subtitlePop 1.2s ease-out;
-        }
+        .subtitle-text.show { animation: subtitlePop 1.2s ease-out; }
 
         @keyframes subtitlePop {
             0% { transform: scale(0.7); opacity: 0; }
@@ -288,10 +271,7 @@
             transition: opacity 0.5s ease;
         }
 
-        .victory-screen.show {
-            opacity: 1;
-            pointer-events: all;
-        }
+        .victory-screen.show { opacity: 1; pointer-events: all; }
 
         .victory-content {
             background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,240,255,0.95));
@@ -305,24 +285,10 @@
 
         .victory-screen.show .victory-content { transform: scale(1); }
 
-        .victory-content h2 {
-            font-size: 32px;
-            color: #FF6B6B;
-            margin-bottom: 10px;
-        }
+        .victory-content h2 { font-size: 32px; color: #FF6B6B; margin-bottom: 10px; }
+        .victory-content p { font-size: 18px; color: #666; margin-bottom: 30px; }
 
-        .victory-content p {
-            font-size: 18px;
-            color: #666;
-            margin-bottom: 30px;
-        }
-
-        .victory-buttons {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
+        .victory-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
 
         .victory-btn {
             padding: 15px 30px;
@@ -335,27 +301,20 @@
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
             color: white;
         }
-
-        .victory-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-        }
-
+        .victory-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
         .btn-restart { background: linear-gradient(135deg, #4CAF50, #45a049); }
         .btn-menu { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
 
-        @media (max-height: 600px) {
-            .tree-container { width: 280px; height: 350px; }
-            .title h1 { font-size: 22px; }
-            .title { margin-top: 50px; }
-            .victory-content { padding: 30px; }
-            .victory-content h2 { font-size: 26px; }
+        @media (max-height: 650px) {
+            .tree-container { width: 320px; height: 420px; }
+            .title h1 { font-size: 20px; }
+            .title { margin-top: 44px; }
             .subtitle-text { font-size: 40px; }
             .subtitle-bar { bottom: 25px; }
         }
 
         @media (min-width: 500px) {
-            .tree-container { width: 380px; height: 480px; }
+            .tree-container { width: 420px; height: 520px; }
             .subtitle-text { font-size: 64px; }
         }
     </style>
@@ -375,7 +334,7 @@
 
     <div class="title">
         <h1>🎄 Ёлочка, гори! 🎄</h1>
-        <p>Нажимай на огоньки!</p>
+        <p>Нажимай или проводи по огонькам!</p>
     </div>
 
     <div class="counter">
@@ -388,41 +347,53 @@
 
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Радиальный градиент для свечения звезды -->
+                <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFD700" stop-opacity="0.9"/>
+                    <stop offset="40%" stop-color="#FFD700" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#FFD700" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
             
+            <!-- Ствол (позади всего) -->
             <rect x="135" y="310" width="50" height="60" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
 
+            <!-- Ярусы ёлки -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- ИСПРАВЛЕНО: Мишура в новом направлении -->
+            <!-- Мишура ДУГОЙ (провисает вниз) -->
             <g id="tinsel-group">
-                <!-- Нижний ярус: СЛЕВА НАПРАВО -->
-                <path d="M 80,260 Q 140,240 205,220" 
+                <!-- Нижний ярус: слева направо, провисает -->
+                <path d="M 80,235 Q 142,275 205,235" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 80,260 Q 140,240 205,220" 
+                <path d="M 80,235 Q 142,275 205,235" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <!-- Средний ярус: СПРАВА НАЛЕВО -->
-                <path d="M 235,190 Q 175,170 120,150" 
+                <!-- Средний ярус: справа налево, провисает -->
+                <path d="M 235,165 Q 177,205 120,165" 
                       stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 235,190 Q 175,170 120,150" 
+                <path d="M 235,165 Q 177,205 120,165" 
                       stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
 
-                <!-- Верхний ярус: СЛЕВА НАПРАВО -->
-                <path d="M 100,130 Q 145,115 190,100" 
+                <!-- Верхний ярус: слева направо, провисает -->
+                <path d="M 100,105 Q 145,140 190,105" 
                       stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 100,130 Q 145,115 190,100" 
+                <path d="M 100,105 Q 145,140 190,105" 
                       stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
             </g>
 
-            <!-- ИСПРАВЛЕНО: Путь искры точно повторяет мишуру -->
+            <!-- Путь искры повторяет мишуру -->
             <path id="spark-path" 
-                  d="M 80,260 Q 140,240 205,220 Q 220,205 235,190 Q 175,170 120,150 Q 110,140 100,130 Q 145,115 190,100 Q 175,70 160,45" 
+                  d="M 80,235 Q 142,275 205,235 Q 220,200 235,165 Q 177,205 120,165 Q 110,135 100,105 Q 145,140 190,105 Q 175,75 160,45" 
                   stroke="none" fill="none"/>
 
+            <!-- Огоньки (будут добавлены через JS) -->
             <g id="lights-group"></g>
 
+            <!-- Лицо ёлочки -->
             <circle cx="145" cy="240" r="12" fill="#222"/>
             <circle cx="175" cy="240" r="12" fill="#222"/>
             <circle cx="142" cy="236" r="4" fill="white"/>
@@ -431,9 +402,13 @@
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
 
+            <!-- Звезда: свечение градиентом + менее прозрачная -->
             <g class="star-top" id="star-top">
+                <!-- Свечение за звездой (радиальный градиент) -->
+                <circle cx="160" cy="45" r="40" fill="url(#star-glow)" opacity="0.85"/>
+                <!-- Сама звезда -->
                 <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
-                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.5"/>
+                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.85"/>
             </g>
         </svg>
 
@@ -488,19 +463,13 @@
 
         function initAudio() {
             if (!audioContext) {
-                try {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                } catch (e) { console.log('AudioContext error:', e); }
+                try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
             }
-            if (audioContext && audioContext.state === 'suspended') {
-                audioContext.resume();
-            }
+            if (audioContext && audioContext.state === 'suspended') audioContext.resume();
         }
 
         function loadVoices() {
-            if ('speechSynthesis' in window) {
-                voices = window.speechSynthesis.getVoices();
-            }
+            if ('speechSynthesis' in window) voices = window.speechSynthesis.getVoices();
         }
 
         if ('speechSynthesis' in window) {
@@ -520,39 +489,18 @@
         function processSpeechQueue() {
             if (isSpeaking || speechQueue.length === 0) return;
             if (!('speechSynthesis' in window)) return;
-
             isSpeaking = true;
             const text = speechQueue.shift();
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'ru-RU';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.2;
-            utterance.volume = 1;
-
-            const russianVoice = voices.find(v => 
-                v.lang.startsWith('ru') || v.lang.includes('RU')
-            );
-            if (russianVoice) {
-                utterance.voice = russianVoice;
-            }
-
-            utterance.onend = () => {
-                isSpeaking = false;
-                processSpeechQueue();
-            };
-
-            utterance.onerror = (e) => {
-                console.log('Ошибка озвучки:', e);
-                isSpeaking = false;
-                processSpeechQueue();
-            };
-
-            try {
-                window.speechSynthesis.speak(utterance);
-            } catch (e) {
-                isSpeaking = false;
-            }
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ru-RU';
+            u.rate = 0.9;
+            u.pitch = 1.2;
+            u.volume = 1;
+            const rv = voices.find(v => v.lang.startsWith('ru') || v.lang.includes('RU'));
+            if (rv) u.voice = rv;
+            u.onend = () => { isSpeaking = false; processSpeechQueue(); };
+            u.onerror = () => { isSpeaking = false; processSpeechQueue(); };
+            try { window.speechSynthesis.speak(u); } catch(e) { isSpeaking = false; }
         }
 
         function playTone(frequency, duration = 0.35) {
@@ -560,15 +508,14 @@
             try {
                 const osc = audioContext.createOscillator();
                 const gain = audioContext.createGain();
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
+                osc.connect(gain); gain.connect(audioContext.destination);
                 osc.type = 'sine';
                 osc.frequency.value = frequency;
                 gain.gain.setValueAtTime(0.35, audioContext.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
                 osc.start(audioContext.currentTime);
                 osc.stop(audioContext.currentTime + duration);
-            } catch (e) {}
+            } catch(e) {}
         }
 
         function playVictoryMelody() {
@@ -587,46 +534,37 @@
             void el.offsetWidth;
             el.classList.add('show');
             clearTimeout(subtitleTimeout);
-            subtitleTimeout = setTimeout(() => {
-                el.classList.remove('show');
-            }, 1200);
+            subtitleTimeout = setTimeout(() => el.classList.remove('show'), 1200);
         }
 
         function randomPointInTriangle(p1, p2, p3, margin) {
             let r1 = Math.random();
             let r2 = Math.random();
             if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
-            const center = {
-                x: (p1.x + p2.x + p3.x) / 3,
-                y: (p1.y + p2.y + p3.y) / 3
-            };
-            let x = p1.x + r1 * (p2.x - p1.x) + r2 * (p3.x - p1.x);
-            let y = p1.y + r1 * (p2.y - p1.y) + r2 * (p3.y - p1.y);
+            const center = { x: (p1.x+p2.x+p3.x)/3, y: (p1.y+p2.y+p3.y)/3 };
+            let x = p1.x + r1*(p2.x-p1.x) + r2*(p3.x-p1.x);
+            let y = p1.y + r1*(p2.y-p1.y) + r2*(p3.y-p1.y);
             const t = 1 - margin;
-            x = center.x + (x - center.x) * t;
-            y = center.y + (y - center.y) * t;
+            x = center.x + (x-center.x)*t;
+            y = center.y + (y-center.y)*t;
             return { x, y };
         }
 
         function checkDistance(pos, positions, minDist) {
             return positions.every(p => {
-                const dx = pos.x - p.x;
-                const dy = pos.y - p.y;
-                return Math.sqrt(dx*dx + dy*dy) >= minDist;
+                const dx = pos.x-p.x, dy = pos.y-p.y;
+                return Math.sqrt(dx*dx+dy*dy) >= minDist;
             });
         }
 
         function generateBulbPositions() {
             const positions = [];
-            const minDist = 55;
-            const margin = 0.25;
+            const minDist = 60; // увеличили минимальное расстояние
+            const margin = 0.22;
             treeLayers.forEach(layer => {
-                let placed = 0;
-                let attempts = 0;
+                let placed = 0, attempts = 0;
                 while (placed < layer.count && attempts < 100) {
-                    const pos = randomPointInTriangle(
-                        layer.points[0], layer.points[1], layer.points[2], margin
-                    );
+                    const pos = randomPointInTriangle(layer.points[0], layer.points[1], layer.points[2], margin);
                     if (checkDistance(pos, positions, minDist)) {
                         positions.push(pos);
                         placed++;
@@ -654,27 +592,30 @@
                 g.setAttribute('data-name', colorName);
                 g.setAttribute('onclick', 'lightUp(this)');
 
+                // Свечение (увеличено)
                 const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 glow.setAttribute('class', 'bulb-glow');
                 glow.setAttribute('cx', pos.x);
                 glow.setAttribute('cy', pos.y);
-                glow.setAttribute('r', '28');
+                glow.setAttribute('r', '34'); // было 28
                 glow.setAttribute('fill', colorHex);
                 glow.setAttribute('opacity', '0');
-                glow.style.filter = 'blur(8px)';
+                glow.style.filter = 'blur(10px)';
 
+                // Основной шар (увеличен, контур тоньше)
                 const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 outer.setAttribute('cx', pos.x);
                 outer.setAttribute('cy', pos.y);
-                outer.setAttribute('r', '18');
+                outer.setAttribute('r', '24'); // было 18
                 outer.setAttribute('fill', '#333');
                 outer.setAttribute('stroke', '#222');
-                outer.setAttribute('stroke-width', '2');
+                outer.setAttribute('stroke-width', '1'); // было 2
 
+                // Внутренняя часть
                 const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 inner.setAttribute('cx', pos.x);
                 inner.setAttribute('cy', pos.y);
-                inner.setAttribute('r', '12');
+                inner.setAttribute('r', '16'); // было 12
                 inner.setAttribute('fill', '#555');
 
                 g.appendChild(glow);
@@ -683,6 +624,43 @@
                 group.appendChild(g);
             });
         }
+
+        // === СВАЙП: обработка движения по экрану ===
+        let lastLitElement = null;
+        let lastLitTime = 0;
+
+        function handlePointerMove(clientX, clientY) {
+            if (isComplete) return;
+            
+            // Получаем элемент под курсором/пальцем
+            const element = document.elementFromPoint(clientX, clientY);
+            if (!element) return;
+            
+            // Ищем ближайший light-bulb (может быть круг внутри группы)
+            let bulb = element.closest('.light-bulb');
+            if (!bulb) return;
+            
+            // Защита от слишком частых срабатываний (50мс)
+            const now = Date.now();
+            if (bulb === lastLitElement && now - lastLitTime < 50) return;
+            
+            lastLitElement = bulb;
+            lastLitTime = now;
+            
+            lightUp(bulb);
+        }
+
+        // Мышь
+        document.addEventListener('mousemove', (e) => {
+            handlePointerMove(e.clientX, e.clientY);
+        });
+
+        // Тач
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
 
         function lightUp(element) {
             if (isComplete) return;
@@ -721,9 +699,11 @@
 
         function celebrate() {
             isComplete = true;
-
             const star = document.getElementById('star-top');
             star.classList.add('lit');
+            // Увеличиваем свечение звезды
+            const glowCircle = star.querySelector('circle');
+            if (glowCircle) glowCircle.setAttribute('opacity', '1');
             star.querySelector('polygon').setAttribute('opacity', '1');
 
             playVictoryMelody();
@@ -732,13 +712,11 @@
 
             runSpark();
             setTimeout(() => launchConfetti(), 2600);
-
             setTimeout(() => {
                 document.getElementById('victory-screen').classList.add('show');
             }, 4000);
         }
 
-        // ИСПРАВЛЕНО: Искра идёт точно по мишуре
         function runSpark() {
             const spark = document.getElementById('spark');
             const sparkPath = document.getElementById('spark-path');
@@ -795,10 +773,7 @@
             const btn = document.getElementById('sound-toggle');
             btn.textContent = soundEnabled ? '🔊' : '🔇';
             btn.classList.toggle('muted', !soundEnabled);
-            if (soundEnabled) {
-                initAudio();
-                speakColor('Звук включён');
-            }
+            if (soundEnabled) { initAudio(); speakColor('Звук включён'); }
         }
 
         function goToMenu() {
@@ -816,14 +791,14 @@
 
             const star = document.getElementById('star-top');
             star.classList.remove('lit');
-            star.querySelector('polygon').setAttribute('opacity', '0.5');
+            const glowCircle = star.querySelector('circle');
+            if (glowCircle) glowCircle.setAttribute('opacity', '0.85');
+            star.querySelector('polygon').setAttribute('opacity', '0.85');
 
             renderBulbs();
-
             initAudio();
             speakColor('Давай ещё раз!');
             showSubtitle('Давай ещё раз!', '#FFD700');
-
             if (navigator.vibrate) navigator.vibrate(50);
         }
 
