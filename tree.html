@@ -5,13 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>🎄 Ёлочка, гори!</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -26,306 +20,72 @@
             position: relative;
         }
 
-        .snowflakes {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
+        .snowflakes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .snowflake { position: absolute; color: white; animation: fall linear infinite; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+        @keyframes fall { 0% { transform: translateY(-10px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; } }
 
-        .snowflake {
-            position: absolute;
-            color: white;
-            animation: fall linear infinite;
-            text-shadow: 0 0 5px rgba(255,255,255,0.5);
-        }
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .star-bg { position: absolute; background: white; border-radius: 50%; animation: twinkle 2s ease-in-out infinite alternate; }
+        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(1); } 100% { opacity: 1; transform: scale(1.5); } }
 
-        @keyframes fall {
-            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(360deg); opacity: 0.3; }
-        }
-
-        .stars {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .star-bg {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes twinkle {
-            0% { opacity: 0.2; transform: scale(1); }
-            100% { opacity: 1; transform: scale(1.5); }
-        }
-
-        /* === ВЕРХНЯЯ ПАНЕЛЬ: компактная === */
-        .top-bar {
-            position: fixed;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 8px;
-            z-index: 100;
-            align-items: center;
-        }
-
-        .back-btn {
-            padding: 8px 14px;
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 25px;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            white-space: nowrap;
-        }
-
+        .top-bar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 100; align-items: center; }
+        .back-btn { padding: 8px 14px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.3); border-radius: 25px; color: white; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
         .back-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
         .back-btn:active { transform: scale(0.95); }
-
-        .sound-toggle {
-            width: 40px; height: 40px;
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
+        .sound-toggle { width: 40px; height: 40px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; color: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
         .sound-toggle:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
         .sound-toggle.muted { opacity: 0.5; }
 
-        /* === ЗАГОЛОВОК ПЕРЕНЕСЁН ВЫШЕ === */
-        .title {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            margin-bottom: 2px;
-            margin-top: 48px;
-        }
+        .title { position: relative; z-index: 10; text-align: center; margin-bottom: 2px; margin-top: 48px; }
+        .title h1 { font-size: 22px; color: #fff; text-shadow: 0 0 20px rgba(255, 200, 50, 0.8); animation: titleGlow 2s ease-in-out infinite alternate; }
+        .title p { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+        @keyframes titleGlow { 0% { text-shadow: 0 0 20px rgba(255, 200, 50, 0.5); } 100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5); } }
 
-        .title h1 {
-            font-size: 22px;
-            color: #fff;
-            text-shadow: 0 0 20px rgba(255, 200, 50, 0.8);
-            animation: titleGlow 2s ease-in-out infinite alternate;
-        }
+        .counter { position: relative; z-index: 10; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 5px 16px; border-radius: 20px; color: white; font-size: 14px; font-weight: bold; margin-bottom: 3px; border: 1px solid rgba(255,255,255,0.2); }
 
-        .title p {
-            font-size: 13px;
-            color: rgba(255,255,255,0.8);
-            margin-top: 2px;
-        }
-
-        @keyframes titleGlow {
-            0% { text-shadow: 0 0 20px rgba(255, 200, 50, 0.5); }
-            100% { text-shadow: 0 0 30px rgba(255, 200, 50, 1), 0 0 60px rgba(255, 150, 50, 0.5); }
-        }
-
-        .counter {
-            position: relative;
-            z-index: 10;
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            padding: 5px 16px;
-            border-radius: 20px;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 3px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        /* === ЁЛКА УВЕЛИЧЕНА === */
-        .tree-container {
-            position: relative;
-            z-index: 10;
-            width: 360px;
-            height: 460px;
-        }
-
-        .tree-svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3));
-        }
+        .tree-container { position: relative; z-index: 10; width: 360px; height: 460px; }
+        .tree-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 30px rgba(0, 255, 100, 0.3)); }
 
         .light-bulb { cursor: pointer; }
-
-        .bulb-glow {
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            pointer-events: none;
-        }
-
-        .light-bulb.lit .bulb-glow {
-            opacity: 1;
-            animation: glowPulse 1.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes glowPulse {
-            0% { opacity: 0.6; }
-            100% { opacity: 1; }
-        }
+        .bulb-glow { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+        .light-bulb.lit .bulb-glow { opacity: 1; animation: glowPulse 1.5s ease-in-out infinite alternate; }
+        @keyframes glowPulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
 
         .star-top { transition: all 0.5s ease; }
+        .star-top.lit { animation: starShine 0.5s ease-in-out infinite alternate; }
+        @keyframes starShine { 0% { filter: brightness(1) drop-shadow(0 0 10px #FFD700); } 100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); } }
 
-        .star-top.lit {
-            animation: starShine 0.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes starShine {
-            0% { filter: brightness(1) drop-shadow(0 0 10px #FFD700); }
-            100% { filter: brightness(1.5) drop-shadow(0 0 30px #FFD700); }
-        }
-
-        .spark {
-            position: absolute;
-            width: 14px; height: 14px;
-            background: radial-gradient(circle, #FFFFFF, #FFD700);
-            border-radius: 50%;
-            box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500, 0 0 45px #FFD700;
-            opacity: 0;
-            z-index: 20;
-            pointer-events: none;
-        }
-
+        .spark { position: absolute; width: 14px; height: 14px; background: radial-gradient(circle, #FFFFFF, #FFD700); border-radius: 50%; box-shadow: 0 0 15px #FFD700, 0 0 30px #FFA500, 0 0 45px #FFD700; opacity: 0; z-index: 20; pointer-events: none; }
         .spark.active { opacity: 1; }
 
-        .confetti {
-            position: fixed;
-            width: 10px; height: 10px;
-            opacity: 0;
-            z-index: 100;
-        }
-
+        .confetti { position: fixed; width: 10px; height: 10px; opacity: 0; z-index: 100; }
         .confetti.active { animation: confettiFall 3s ease-out forwards; }
+        @keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(100vh) rotate(720deg); } }
 
-        @keyframes confettiFall {
-            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
-            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
-        }
-
-        .subtitle-bar {
-            position: fixed;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 150;
-            pointer-events: none;
-            text-align: center;
-        }
-
-        .subtitle-text {
-            font-size: 52px;
-            font-weight: 900;
-            color: white;
-            text-shadow: 0 0 25px currentColor, 0 0 50px currentColor, 0 4px 10px rgba(0,0,0,0.7);
-            opacity: 0;
-            letter-spacing: 3px;
-        }
-
+        .subtitle-bar { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 150; pointer-events: none; text-align: center; }
+        .subtitle-text { font-size: 52px; font-weight: 900; color: white; text-shadow: 0 0 25px currentColor, 0 0 50px currentColor, 0 4px 10px rgba(0,0,0,0.7); opacity: 0; letter-spacing: 3px; }
         .subtitle-text.show { animation: subtitlePop 1.2s ease-out; }
+        @keyframes subtitlePop { 0% { transform: scale(0.7); opacity: 0; } 20% { transform: scale(1.1); opacity: 1; } 40% { transform: scale(1); opacity: 1; } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.95); opacity: 0; } }
 
-        @keyframes subtitlePop {
-            0% { transform: scale(0.7); opacity: 0; }
-            20% { transform: scale(1.1); opacity: 1; }
-            40% { transform: scale(1); opacity: 1; }
-            85% { transform: scale(1); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0; }
-        }
-
-        .victory-screen {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(5px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.5s ease;
-        }
-
+        .victory-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
         .victory-screen.show { opacity: 1; pointer-events: all; }
-
-        .victory-content {
-            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,240,255,0.95));
-            padding: 40px;
-            border-radius: 30px;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            transform: scale(0.8);
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
+        .victory-content { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,240,255,0.95)); padding: 40px; border-radius: 30px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: scale(0.8); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .victory-screen.show .victory-content { transform: scale(1); }
-
         .victory-content h2 { font-size: 32px; color: #FF6B6B; margin-bottom: 10px; }
         .victory-content p { font-size: 18px; color: #666; margin-bottom: 30px; }
-
         .victory-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
-
-        .victory-btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 50px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            color: white;
-        }
+        .victory-btn { padding: 15px 30px; border: none; border-radius: 50px; font-size: 18px; font-weight: bold; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0,0,0,0.2); color: white; }
         .victory-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
         .btn-restart { background: linear-gradient(135deg, #4CAF50, #45a049); }
         .btn-menu { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
 
-        @media (max-height: 650px) {
-            .tree-container { width: 320px; height: 420px; }
-            .title h1 { font-size: 20px; }
-            .title { margin-top: 44px; }
-            .subtitle-text { font-size: 40px; }
-            .subtitle-bar { bottom: 25px; }
-        }
-
-        @media (min-width: 500px) {
-            .tree-container { width: 420px; height: 520px; }
-            .subtitle-text { font-size: 64px; }
-        }
+        @media (max-height: 650px) { .tree-container { width: 320px; height: 420px; } .title h1 { font-size: 20px; } .title { margin-top: 44px; } .subtitle-text { font-size: 40px; } .subtitle-bar { bottom: 25px; } }
+        @media (min-width: 500px) { .tree-container { width: 420px; height: 520px; } .subtitle-text { font-size: 64px; } }
     </style>
 </head>
 <body>
-
     <div class="top-bar">
-        <button class="back-btn" onclick="goToMenu()">
-            <span>←</span>
-            <span>Назад</span>
-        </button>
+        <button class="back-btn" onclick="goToMenu()"><span>←</span><span>Назад</span></button>
         <button class="sound-toggle" id="sound-toggle" onclick="toggleSound()">🔊</button>
     </div>
 
@@ -337,18 +97,13 @@
         <p>Нажимай или проводи по огонькам!</p>
     </div>
 
-    <div class="counter">
-        🔥 <span id="lit-count">0</span> / <span id="total-count">7</span>
-    </div>
+    <div class="counter">🔥 <span id="lit-count">0</span> / <span id="total-count">7</span></div>
 
-    <div class="subtitle-bar">
-        <div class="subtitle-text" id="subtitle-text"></div>
-    </div>
+    <div class="subtitle-bar"><div class="subtitle-text" id="subtitle-text"></div></div>
 
     <div class="tree-container">
         <svg class="tree-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
             <defs>
-                <!-- Радиальный градиент для свечения звезды -->
                 <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stop-color="#FFD700" stop-opacity="0.9"/>
                     <stop offset="40%" stop-color="#FFD700" stop-opacity="0.5"/>
@@ -356,62 +111,35 @@
                 </radialGradient>
             </defs>
             
-            <!-- Ствол (позади всего) -->
             <rect x="135" y="310" width="50" height="60" rx="5" fill="#8B4513" stroke="#654321" stroke-width="2"/>
-
-            <!-- Ярусы ёлки -->
             <polygon points="160,160 20,320 300,320" fill="#1e7040" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,100 50,220 270,220" fill="#258045" stroke="#1a6b35" stroke-width="3"/>
             <polygon points="160,50 80,150 240,150" fill="#2d8a4e" stroke="#1a6b35" stroke-width="3"/>
 
-            <!-- Мишура ДУГОЙ (провисает вниз) -->
             <g id="tinsel-group">
-                <!-- Нижний ярус: слева направо, провисает -->
-                <path d="M 80,235 Q 142,275 205,235" 
-                      stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 80,235 Q 142,275 205,235" 
-                      stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
-
-                <!-- Средний ярус: справа налево, провисает -->
-                <path d="M 235,165 Q 177,205 120,165" 
-                      stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 235,165 Q 177,205 120,165" 
-                      stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
-
-                <!-- Верхний ярус: слева направо, провисает -->
-                <path d="M 100,105 Q 145,140 190,105" 
-                      stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
-                <path d="M 100,105 Q 145,140 190,105" 
-                      stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 80,235 Q 142,275 205,235" stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 80,235 Q 142,275 205,235" stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 235,165 Q 177,205 120,165" stroke="#A9A9A9" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 235,165 Q 177,205 120,165" stroke="#E8E8E8" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
+                <path d="M 100,105 Q 145,140 190,105" stroke="#DAA520" stroke-width="5" fill="none" opacity="0.9" stroke-linecap="round"/>
+                <path d="M 100,105 Q 145,140 190,105" stroke="#FFD700" stroke-width="2.5" fill="none" opacity="0.8" stroke-linecap="round"/>
             </g>
 
-            <!-- Путь искры повторяет мишуру -->
-            <path id="spark-path" 
-                  d="M 80,235 Q 142,275 205,235 Q 220,200 235,165 Q 177,205 120,165 Q 110,135 100,105 Q 145,140 190,105 Q 175,75 160,45" 
-                  stroke="none" fill="none"/>
+            <path id="spark-path" d="M 80,235 Q 142,275 205,235 Q 220,200 235,165 Q 177,205 120,165 Q 110,135 100,105 Q 145,140 190,105 Q 175,75 160,45" stroke="none" fill="none"/>
 
-            <!-- Огоньки (будут добавлены через JS) -->
             <g id="lights-group"></g>
 
-            <!-- Лицо ёлочки -->
-            <circle cx="145" cy="240" r="12" fill="#222"/>
-            <circle cx="175" cy="240" r="12" fill="#222"/>
-            <circle cx="142" cy="236" r="4" fill="white"/>
-            <circle cx="172" cy="236" r="4" fill="white"/>
+            <circle cx="145" cy="240" r="12" fill="#222"/><circle cx="175" cy="240" r="12" fill="#222"/>
+            <circle cx="142" cy="236" r="4" fill="white"/><circle cx="172" cy="236" r="4" fill="white"/>
             <path d="M 150 260 Q 160 270 170 260" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
             <ellipse cx="135" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
             <ellipse cx="185" cy="250" rx="10" ry="6" fill="#ff9999" opacity="0.5"/>
 
-            <!-- Звезда: свечение градиентом + менее прозрачная -->
             <g class="star-top" id="star-top">
-                <!-- Свечение за звездой (радиальный градиент) -->
                 <circle cx="160" cy="45" r="40" fill="url(#star-glow)" opacity="0.85"/>
-                <!-- Сама звезда -->
-                <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" 
-                         fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.85"/>
+                <polygon points="160,20 170,45 195,45 175,60 182,85 160,70 138,85 145,60 125,45 150,45" fill="#FFD700" stroke="#FFA500" stroke-width="2" opacity="0.85"/>
             </g>
         </svg>
-
         <div class="spark" id="spark"></div>
     </div>
 
@@ -427,37 +155,20 @@
     </div>
 
     <script>
-        const rainbowColors = {
-            red: '#FF4444', orange: '#FF8C00', yellow: '#FFD700',
-            green: '#44FF44', cyan: '#00BFFF', blue: '#4444FF', purple: '#9B30FF'
-        };
-
+        const rainbowColors = { red: '#FF4444', orange: '#FF8C00', yellow: '#FFD700', green: '#44FF44', cyan: '#00BFFF', blue: '#4444FF', purple: '#9B30FF' };
         const colorNames = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
-        const colorLabels = {
-            red: 'Красный', orange: 'Оранжевый', yellow: 'Жёлтый',
-            green: 'Зелёный', cyan: 'Голубой', blue: 'Синий', purple: 'Фиолетовый'
-        };
-
-        const colorFrequencies = {
-            red: 261.63, orange: 293.66, yellow: 329.63,
-            green: 349.23, cyan: 392.00, blue: 440.00, purple: 493.88
-        };
-
+        const colorLabels = { red: 'Красный', orange: 'Оранжевый', yellow: 'Жёлтый', green: 'Зелёный', cyan: 'Голубой', blue: 'Синий', purple: 'Фиолетовый' };
+        const colorFrequencies = { red: 261.63, orange: 293.66, yellow: 329.63, green: 349.23, cyan: 392.00, blue: 440.00, purple: 493.88 };
         const treeLayers = [
             { points: [{x:160,y:50}, {x:80,y:150}, {x:240,y:150}], count: 2 },
             { points: [{x:160,y:100}, {x:50,y:220}, {x:270,y:220}], count: 2 },
             { points: [{x:160,y:160}, {x:20,y:320}, {x:300,y:320}], count: 3 }
         ];
 
-        let litCount = 0;
-        const totalLights = 7;
-        let isComplete = false;
-        let soundEnabled = true;
-        let audioContext = null;
-        let voices = [];
-        let bulbPositions = [];
-        let speechQueue = [];
-        let isSpeaking = false;
+        let litCount = 0, totalLights = 7, isComplete = false, soundEnabled = true;
+        let audioContext = null, voices = [], bulbPositions = [];
+        let speechQueue = [], isSpeaking = false;
+        let lastLitTime = 0, svgRect = null;
 
         document.getElementById('total-count').textContent = totalLights;
 
@@ -475,14 +186,13 @@
         if ('speechSynthesis' in window) {
             loadVoices();
             window.speechSynthesis.onvoiceschanged = loadVoices;
-            setTimeout(loadVoices, 500);
-            setTimeout(loadVoices, 1500);
-            setTimeout(loadVoices, 3000);
+            setTimeout(loadVoices, 1000);
         }
 
         function speakColor(text) {
             if (!soundEnabled) return;
             speechQueue.push(text);
+            if (speechQueue.length > 3) speechQueue.shift();
             processSpeechQueue();
         }
 
@@ -492,10 +202,7 @@
             isSpeaking = true;
             const text = speechQueue.shift();
             const u = new SpeechSynthesisUtterance(text);
-            u.lang = 'ru-RU';
-            u.rate = 0.9;
-            u.pitch = 1.2;
-            u.volume = 1;
+            u.lang = 'ru-RU'; u.rate = 0.9; u.pitch = 1.2; u.volume = 1;
             const rv = voices.find(v => v.lang.startsWith('ru') || v.lang.includes('RU'));
             if (rv) u.voice = rv;
             u.onend = () => { isSpeaking = false; processSpeechQueue(); };
@@ -509,66 +216,50 @@
                 const osc = audioContext.createOscillator();
                 const gain = audioContext.createGain();
                 osc.connect(gain); gain.connect(audioContext.destination);
-                osc.type = 'sine';
-                osc.frequency.value = frequency;
+                osc.type = 'sine'; osc.frequency.value = frequency;
                 gain.gain.setValueAtTime(0.35, audioContext.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
-                osc.start(audioContext.currentTime);
-                osc.stop(audioContext.currentTime + duration);
+                osc.start(audioContext.currentTime); osc.stop(audioContext.currentTime + duration);
             } catch(e) {}
         }
 
         function playVictoryMelody() {
             if (!soundEnabled || !audioContext) return;
-            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-                setTimeout(() => playTone(freq, 0.4), i * 200);
-            });
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => setTimeout(() => playTone(freq, 0.4), i * 200));
         }
 
         let subtitleTimeout = null;
         function showSubtitle(text, colorHex) {
             const el = document.getElementById('subtitle-text');
-            el.textContent = text;
-            el.style.color = colorHex;
-            el.classList.remove('show');
-            void el.offsetWidth;
-            el.classList.add('show');
+            el.textContent = text; el.style.color = colorHex;
+            el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
             clearTimeout(subtitleTimeout);
             subtitleTimeout = setTimeout(() => el.classList.remove('show'), 1200);
         }
 
         function randomPointInTriangle(p1, p2, p3, margin) {
-            let r1 = Math.random();
-            let r2 = Math.random();
+            let r1 = Math.random(), r2 = Math.random();
             if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
             const center = { x: (p1.x+p2.x+p3.x)/3, y: (p1.y+p2.y+p3.y)/3 };
             let x = p1.x + r1*(p2.x-p1.x) + r2*(p3.x-p1.x);
             let y = p1.y + r1*(p2.y-p1.y) + r2*(p3.y-p1.y);
             const t = 1 - margin;
-            x = center.x + (x-center.x)*t;
-            y = center.y + (y-center.y)*t;
+            x = center.x + (x-center.x)*t; y = center.y + (y-center.y)*t;
             return { x, y };
         }
 
         function checkDistance(pos, positions, minDist) {
-            return positions.every(p => {
-                const dx = pos.x-p.x, dy = pos.y-p.y;
-                return Math.sqrt(dx*dx+dy*dy) >= minDist;
-            });
+            return positions.every(p => { const dx = pos.x-p.x, dy = pos.y-p.y; return Math.sqrt(dx*dx+dy*dy) >= minDist; });
         }
 
         function generateBulbPositions() {
             const positions = [];
-            const minDist = 60; // увеличили минимальное расстояние
-            const margin = 0.22;
+            const minDist = 60, margin = 0.22;
             treeLayers.forEach(layer => {
                 let placed = 0, attempts = 0;
                 while (placed < layer.count && attempts < 100) {
                     const pos = randomPointInTriangle(layer.points[0], layer.points[1], layer.points[2], margin);
-                    if (checkDistance(pos, positions, minDist)) {
-                        positions.push(pos);
-                        placed++;
-                    }
+                    if (checkDistance(pos, positions, minDist)) { positions.push(pos); placed++; }
                     attempts++;
                 }
             });
@@ -580,92 +271,73 @@
             group.innerHTML = '';
             bulbPositions = generateBulbPositions();
             const shuffledColors = [...colorNames].sort(() => Math.random() - 0.5);
+            svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
 
             bulbPositions.forEach((pos, i) => {
                 const colorKey = shuffledColors[i];
                 const colorHex = rainbowColors[colorKey];
                 const colorName = colorLabels[colorKey];
-
                 const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 g.setAttribute('class', 'light-bulb');
                 g.setAttribute('data-color', colorKey);
                 g.setAttribute('data-name', colorName);
-                g.setAttribute('onclick', 'lightUp(this)');
+                g.setAttribute('data-cx', pos.x);
+                g.setAttribute('data-cy', pos.y);
 
-                // Свечение (увеличено)
                 const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 glow.setAttribute('class', 'bulb-glow');
-                glow.setAttribute('cx', pos.x);
-                glow.setAttribute('cy', pos.y);
-                glow.setAttribute('r', '34'); // было 28
-                glow.setAttribute('fill', colorHex);
-                glow.setAttribute('opacity', '0');
-                glow.style.filter = 'blur(10px)';
+                glow.setAttribute('cx', pos.x); glow.setAttribute('cy', pos.y);
+                glow.setAttribute('r', '34'); glow.setAttribute('fill', colorHex);
+                glow.setAttribute('opacity', '0'); glow.style.filter = 'blur(10px)';
 
-                // Основной шар (увеличен, контур тоньше)
                 const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                outer.setAttribute('cx', pos.x);
-                outer.setAttribute('cy', pos.y);
-                outer.setAttribute('r', '24'); // было 18
-                outer.setAttribute('fill', '#333');
-                outer.setAttribute('stroke', '#222');
-                outer.setAttribute('stroke-width', '1'); // было 2
+                outer.setAttribute('cx', pos.x); outer.setAttribute('cy', pos.y);
+                outer.setAttribute('r', '24'); outer.setAttribute('fill', '#333');
+                outer.setAttribute('stroke', '#222'); outer.setAttribute('stroke-width', '1');
 
-                // Внутренняя часть
                 const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                inner.setAttribute('cx', pos.x);
-                inner.setAttribute('cy', pos.y);
-                inner.setAttribute('r', '16'); // было 12
-                inner.setAttribute('fill', '#555');
+                inner.setAttribute('cx', pos.x); inner.setAttribute('cy', pos.y);
+                inner.setAttribute('r', '16'); inner.setAttribute('fill', '#555');
 
-                g.appendChild(glow);
-                g.appendChild(outer);
-                g.appendChild(inner);
+                g.appendChild(glow); g.appendChild(outer); g.appendChild(inner);
                 group.appendChild(g);
             });
         }
 
-        // === СВАЙП: обработка движения по экрану ===
-        let lastLitElement = null;
-        let lastLitTime = 0;
-
         function handlePointerMove(clientX, clientY) {
             if (isComplete) return;
-            
-            // Получаем элемент под курсором/пальцем
-            const element = document.elementFromPoint(clientX, clientY);
-            if (!element) return;
-            
-            // Ищем ближайший light-bulb (может быть круг внутри группы)
-            let bulb = element.closest('.light-bulb');
-            if (!bulb) return;
-            
-            // Защита от слишком частых срабатываний (50мс)
             const now = Date.now();
-            if (bulb === lastLitElement && now - lastLitTime < 50) return;
-            
-            lastLitElement = bulb;
-            lastLitTime = now;
-            
-            lightUp(bulb);
+            if (now - lastLitTime < 80) return;
+
+            if (!svgRect) svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
+            const scaleX = 320 / svgRect.width;
+            const scaleY = 400 / svgRect.height;
+            const svgX = (clientX - svgRect.left) * scaleX;
+            const svgY = (clientY - svgRect.top) * scaleY;
+
+            const bulbs = document.querySelectorAll('.light-bulb');
+            for (let i = 0; i < bulbs.length; i++) {
+                const bulb = bulbs[i];
+                const cx = parseFloat(bulb.getAttribute('data-cx'));
+                const cy = parseFloat(bulb.getAttribute('data-cy'));
+                const dx = svgX - cx, dy = svgY - cy;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 30) {
+                    lastLitTime = now;
+                    lightUp(bulb);
+                    return;
+                }
+            }
         }
 
-        // Мышь
-        document.addEventListener('mousemove', (e) => {
-            handlePointerMove(e.clientX, e.clientY);
-        });
-
-        // Тач
+        document.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
         document.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) {
-                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-            }
+            if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
         function lightUp(element) {
             if (isComplete) return;
             initAudio();
-
             const color = element.getAttribute('data-color');
             const colorName = element.getAttribute('data-name');
             const rgbColor = rainbowColors[color];
@@ -676,32 +348,24 @@
             speakColor(colorName);
             showSubtitle(colorName, rgbColor);
 
-            if (isAlreadyLit) {
-                if (navigator.vibrate) navigator.vibrate(20);
-                return;
-            }
+            if (isAlreadyLit) { if (navigator.vibrate) navigator.vibrate(20); return; }
 
             const circles = element.querySelectorAll('circle');
             circles[1].setAttribute('fill', rgbColor);
             circles[2].setAttribute('fill', rgbColor);
-            circles[1].style.filter = `drop-shadow(0 0 8px ${rgbColor})`;
-
+            circles[1].style.filter = 'drop-shadow(0 0 8px ' + rgbColor + ')';
             element.classList.add('lit');
             if (navigator.vibrate) navigator.vibrate(30);
 
             litCount++;
             document.getElementById('lit-count').textContent = litCount;
-
-            if (litCount === totalLights) {
-                setTimeout(() => celebrate(), 600);
-            }
+            if (litCount === totalLights) setTimeout(() => celebrate(), 600);
         }
 
         function celebrate() {
             isComplete = true;
             const star = document.getElementById('star-top');
             star.classList.add('lit');
-            // Увеличиваем свечение звезды
             const glowCircle = star.querySelector('circle');
             if (glowCircle) glowCircle.setAttribute('opacity', '1');
             star.querySelector('polygon').setAttribute('opacity', '1');
@@ -709,19 +373,16 @@
             playVictoryMelody();
             speakColor('Ура! Ёлочка горит!');
             showSubtitle('🎉 Ура! 🎉', '#FFD700');
-
             runSpark();
             setTimeout(() => launchConfetti(), 2600);
-            setTimeout(() => {
-                document.getElementById('victory-screen').classList.add('show');
-            }, 4000);
+            setTimeout(() => document.getElementById('victory-screen').classList.add('show'), 4000);
         }
 
         function runSpark() {
             const spark = document.getElementById('spark');
             const sparkPath = document.getElementById('spark-path');
             const pathLength = sparkPath.getTotalLength();
-            const svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
+            if (!svgRect) svgRect = document.querySelector('.tree-svg').getBoundingClientRect();
 
             spark.classList.add('active');
             let startTime = null;
@@ -730,7 +391,6 @@
             function animate(timestamp) {
                 if (!startTime) startTime = timestamp;
                 const progress = (timestamp - startTime) / duration;
-
                 if (progress < 1) {
                     const point = sparkPath.getPointAtLength(progress * pathLength);
                     const scaleX = svgRect.width / 320;
@@ -739,32 +399,32 @@
                     spark.style.top = (point.y * scaleY - 7) + 'px';
                     spark.style.opacity = 0.7 + Math.random() * 0.3;
                     requestAnimationFrame(animate);
-                } else {
-                    spark.classList.remove('active');
-                    spark.style.opacity = 0;
-                }
+                } else { spark.classList.remove('active'); spark.style.opacity = 0; }
             }
-
             requestAnimationFrame(animate);
         }
 
         function launchConfetti() {
             const colors = ['#FF4444', '#FF8C00', '#FFD700', '#44FF44', '#00BFFF', '#4444FF', '#9B30FF'];
-            for (let i = 0; i < 60; i++) {
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < 30; i++) {
                 const c = document.createElement('div');
                 c.className = 'confetti';
                 c.style.left = Math.random() * 100 + '%';
                 c.style.top = '-10px';
                 c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                c.style.width = (Math.random() * 12 + 6) + 'px';
-                c.style.height = (Math.random() * 12 + 6) + 'px';
+                c.style.width = (Math.random() * 10 + 6) + 'px';
+                c.style.height = (Math.random() * 10 + 6) + 'px';
                 c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
                 c.style.animationDelay = (Math.random() * 0.5) + 's';
                 c.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                document.body.appendChild(c);
-                setTimeout(() => c.classList.add('active'), 10);
-                setTimeout(() => c.remove(), 4000);
+                fragment.appendChild(c);
             }
+            document.body.appendChild(fragment);
+            setTimeout(() => {
+                const confettis = document.querySelectorAll('.confetti');
+                confettis.forEach(c => { c.classList.add('active'); setTimeout(() => c.remove(), 4000); });
+            }, 10);
             if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
         }
 
@@ -777,24 +437,21 @@
         }
 
         function goToMenu() {
-            if (window.Telegram && window.Telegram.WebApp) {
-                window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-            }
+            if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
             window.location.href = 'index.html';
         }
 
         function restartGame() {
-            isComplete = false;
-            litCount = 0;
+            isComplete = false; litCount = 0;
+            speechQueue = [];
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('lit-count').textContent = '0';
             document.getElementById('victory-screen').classList.remove('show');
-
             const star = document.getElementById('star-top');
             star.classList.remove('lit');
             const glowCircle = star.querySelector('circle');
             if (glowCircle) glowCircle.setAttribute('opacity', '0.85');
             star.querySelector('polygon').setAttribute('opacity', '0.85');
-
             renderBulbs();
             initAudio();
             speakColor('Давай ещё раз!');
@@ -804,23 +461,22 @@
 
         if (window.Telegram && window.Telegram.WebApp) {
             const tg = window.Telegram.WebApp;
-            tg.ready();
-            tg.expand();
-            tg.setHeaderColor('#1a1a4e');
-            tg.setBackgroundColor('#1a1a4e');
+            tg.ready(); tg.expand();
+            tg.setHeaderColor('#1a1a4e'); tg.setBackgroundColor('#1a1a4e');
         }
 
         function createSnowflakes() {
             const container = document.getElementById('snowflakes');
-            const flakes = ['❄', '❅', '❆', '•'];
-            for (let i = 0; i < 25; i++) {
+            container.innerHTML = '';
+            const flakes = ['❄', '❅', '❆'];
+            for (let i = 0; i < 15; i++) {
                 const flake = document.createElement('div');
                 flake.className = 'snowflake';
                 flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
                 flake.style.left = Math.random() * 100 + '%';
-                flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
-                flake.style.opacity = Math.random() * 0.6 + 0.2;
-                flake.style.animationDuration = (Math.random() * 5 + 4) + 's';
+                flake.style.fontSize = (Math.random() * 10 + 6) + 'px';
+                flake.style.opacity = Math.random() * 0.4 + 0.2;
+                flake.style.animationDuration = (Math.random() * 6 + 5) + 's';
                 flake.style.animationDelay = (Math.random() * 5) + 's';
                 container.appendChild(flake);
             }
@@ -828,16 +484,16 @@
 
         function createStars() {
             const container = document.getElementById('stars');
-            for (let i = 0; i < 40; i++) {
+            container.innerHTML = '';
+            for (let i = 0; i < 25; i++) {
                 const star = document.createElement('div');
                 star.className = 'star-bg';
                 star.style.left = Math.random() * 100 + '%';
                 star.style.top = Math.random() * 100 + '%';
                 star.style.animationDelay = (Math.random() * 3) + 's';
-                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
-                const size = Math.random() * 3 + 1;
-                star.style.width = size + 'px';
-                star.style.height = size + 'px';
+                star.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px'; star.style.height = size + 'px';
                 container.appendChild(star);
             }
         }
