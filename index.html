@@ -227,11 +227,12 @@
         }
         .btn-santa:hover { background: linear-gradient(135deg, rgba(255, 100, 100, 0.55), rgba(200, 50, 50, 0.4)); }
 
-        .btn-candy {
-            background: linear-gradient(135deg, rgba(255, 150, 200, 0.35), rgba(255, 100, 180, 0.2));
-            border-color: rgba(255, 150, 200, 0.5);
+        /* НОВАЯ КНОПКА: Самолётик */
+        .btn-plane {
+            background: linear-gradient(135deg, rgba(100, 180, 255, 0.35), rgba(50, 120, 220, 0.2));
+            border-color: rgba(100, 180, 255, 0.5);
         }
-        .btn-candy:hover { background: linear-gradient(135deg, rgba(255, 150, 200, 0.55), rgba(255, 100, 180, 0.4)); }
+        .btn-plane:hover { background: linear-gradient(135deg, rgba(100, 180, 255, 0.55), rgba(50, 120, 220, 0.4)); }
 
         /* Анимация появления */
         .left-column .game-btn:nth-child(1) { animation: slideInLeft 0.5s ease-out 0.1s both; }
@@ -358,18 +359,12 @@
             <div class="tree-wrapper">
                 <svg class="tree-svg" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
                     
-                    <!-- ИСПРАВЛЕНО: Порядок ярусов - нижний первый, верхний последний -->
-                    
                     <!-- Нижний ярус -->
                     <polygon points="100,110 10,210 190,210" fill="#1e7040" stroke="#1a6b35" stroke-width="2"/>
-                    
                     <!-- Средний ярус -->
                     <polygon points="100,70 25,160 175,160" fill="#258045" stroke="#1a6b35" stroke-width="2"/>
-                    
                     <!-- Верхний ярус -->
                     <polygon points="100,30 40,110 160,110" fill="#2d8a4e" stroke="#1a6b35" stroke-width="2"/>
-
-                    <!-- ИСПРАВЛЕНО: Убран снег -->
 
                     <!-- Огоньки -->
                     <circle cx="80" cy="80" r="5" fill="#ff4444">
@@ -415,7 +410,7 @@
                     <ellipse cx="75" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
                     <ellipse cx="125" cy="165" rx="8" ry="5" fill="#ff9999" opacity="0.5"/>
 
-                    <!-- ИСПРАВЛЕНО: Звезда в самом конце - поверх всего -->
+                    <!-- Звезда (поверх всего) -->
                     <polygon points="100,5 108,25 130,25 112,38 118,58 100,46 82,58 88,38 70,25 92,25" 
                              fill="#FFD700" stroke="#FFA500" stroke-width="1.5">
                         <animate attributeName="opacity" values="0.8;1;0.8" dur="1.5s" repeatCount="indefinite"/>
@@ -434,10 +429,11 @@
                 <span class="icon">🎅</span>
                 <span class="label">Дед<br>Мороз</span>
             </div>
-            <div class="game-btn btn-candy" onclick="showComingSoon('Конфеты')">
-                <span class="icon">🍬</span>
-                <span class="label">Конфеты</span>
-            </div>
+            <!-- ИЗМЕНЕНО: Самолётик вместо Конфет -->
+            <a href="plane.html" class="game-btn btn-plane" onclick="navigateTo('plane.html')">
+                <span class="icon">✈️</span>
+                <span class="label">Самолё<br>тик</span>
+            </a>
         </div>
 
     </div>
@@ -548,7 +544,7 @@
             tg.ready();
             tg.expand();
             tg.setHeaderColor('#1a1a4e');
-            tg.setBackgroundColor('#1a1a4e');
+            tg.setBackgroundColor('#1a1a1a4e');
         }
 
         // === Запуск ===
